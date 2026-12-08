@@ -11,7 +11,6 @@
     4. installs the "Regalia" Windows Terminal color scheme as a fragment     [Windows]
        -PatchWindowsTerminal also makes it the default + applies the Regalia tab theme
         (needs PowerShell 7 installed; works when this script is started from 5.1 too)
-    5. writes ~\.wezterm.lua if WezTerm is installed and has no config yet
 
   The profile hook references THIS checkout, so `git pull` updates every shell at once.
   The Fastfetch snapshot when a tab opens is set up separately: see platforms\windows\README.md.
@@ -253,19 +252,6 @@ else {
             Skip 'Windows Terminal: re-run with -PatchWindowsTerminal to make Regalia the default, or pick it under Settings > Profiles > Defaults > Appearance'
         }
     }
-
-    if (Get-Command wezterm -ErrorAction SilentlyContinue) {
-        $wz = Join-Path $HOME '.wezterm.lua'
-        $wzAlt = [IO.Path]::Combine($HOME, '.config', 'wezterm', 'wezterm.lua')
-        if ((Test-Path $wz) -or (Test-Path $wzAlt)) {
-            Skip "WezTerm already configured. To use Regalia, have it: return dofile([[$([IO.Path]::Combine($Dir, 'emulators', 'wezterm.lua'))]])"
-        } else {
-            $wzCfg = [IO.Path]::Combine($Dir, 'emulators', 'wezterm.lua')
-            $lua = "-- Regalia: see $wzCfg`nreturn dofile([[" + $wzCfg + "]])`n"
-            [IO.File]::WriteAllText($wz, $lua, (New-Object System.Text.UTF8Encoding $false))
-            Ok "WezTerm: $wz"
-        }
-    } else { Skip 'WezTerm not installed (recommended: winget install wez.wezterm)' }
 }
 
 Step 'Done'

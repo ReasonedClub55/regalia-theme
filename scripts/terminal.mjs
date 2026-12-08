@@ -55,11 +55,6 @@ export function buildTerminal(root, tokens) {
   const ps1 = render("regalia.ps1");
   if (/[^\x00-\x7f]/.test(ps1)) throw new Error("regalia.ps1 must stay pure ASCII (Windows PowerShell 5.1 reads BOM-less files as ANSI)");
   write("shell/regalia.ps1", ps1);
-  // The status bar module is written on its own (reusable, testable) and also
-  // inlined into wezterm.lua, so that file works from any path with no require/dofile.
-  const statusLua = render("wezterm-status.lua");
-  const statusInline = statusLua.split("\n").filter((l) => !l.startsWith("-- GENERATED")).join("\n").trimEnd();
-  write("emulators/regalia-status.lua", statusLua);
   write("tmux/regalia.conf", render("tmux.conf"));
   write("fastfetch/regalia.jsonc", fastfetchFile(buildFastfetch(P, rgb, false), note(), false));
   write("fastfetch/regalia-plain.jsonc", fastfetchFile(buildFastfetch(P, rgb, true), note(), true));
@@ -69,7 +64,6 @@ export function buildTerminal(root, tokens) {
   write("fastfetch/vpn-windows.ps1", "# " + note() + "\n# The VPN line of regalia.jsonc on Windows, decoded. fastfetch runs it via -EncodedCommand.\n" + vpnWindowsScript(P, rgb));
   write("fastfetch/regalia-skull.ansi", skullRows(false, sgr).join("\n") + "\n");
   write("tmux/regalia-status.sh", render("tmux-status.sh"), 0o755);
-  write("emulators/wezterm.lua", render("wezterm.lua").replace("{{status_module}}", () => statusInline));
 
   // ── 16-color schemes ──────────────────────────────────────────────────────
   const ansi = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"];

@@ -164,8 +164,8 @@ fi
 
 # ── 6. true color for terminals that support it but don't say so ─────────────
 if [ -z "${COLORTERM:-}" ]; then
-  case "${TERM_PROGRAM:-}" in WezTerm|vscode|iTerm.app|ghostty) export COLORTERM=truecolor ;; esac
-  [ -n "${WT_SESSION:-}${KITTY_WINDOW_ID:-}${ALACRITTY_WINDOW_ID:-}${WEZTERM_PANE:-}" ] && export COLORTERM=truecolor
+  case "${TERM_PROGRAM:-}" in vscode|iTerm.app|ghostty) export COLORTERM=truecolor ;; esac
+  [ -n "${WT_SESSION:-}${KITTY_WINDOW_ID:-}${ALACRITTY_WINDOW_ID:-}" ] && export COLORTERM=truecolor
 fi
 
 # ── 7. Windows Terminal tab title (WSL): folder // host LAN-IP // VPN ────────

@@ -45,8 +45,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "preview": "node scripts/build.mjs && npx --yes serve -l 4321 .",
-    "test": "npm run test:lua && npm run test:sh && npm run test:fastfetch && npm run test:install",
-    "test:lua": "lua tests/wezterm-status.test.lua",
+    "test": "npm run test:sh && npm run test:fastfetch && npm run test:install",
     "test:sh": "sh tests/tmux-status.test.sh",
     "test:fastfetch": "node tests/fastfetch.test.mjs",
     "test:install": "bash tests/fastfetch-install.sh"

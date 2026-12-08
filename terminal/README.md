@@ -48,7 +48,6 @@ If Windows PowerShell refuses to run scripts, start it as
 | Font | JetBrainsMono Nerd Font for your user, no admin (asks first) |
 | Profile hook | dot-sources `shell\regalia.ps1` from the PowerShell 7 **and** 5.1 profiles |
 | Windows Terminal | the "Regalia" color scheme as a fragment; `-PatchWindowsTerminal` makes it the default, sets the font and adds the violet tab theme |
-| WezTerm | writes `~\.wezterm.lua` if WezTerm is installed and has no config yet |
 
 It backs up each file it changes once (`*.regalia-bak`), asks before downloading (`-Yes` skips the questions)
 and undoes its changes with `-Uninstall`. On **WSL**, the window is a Windows app: run `install.ps1` on Windows
@@ -62,8 +61,6 @@ starship-plain.toml        same look, ASCII only (REGALIA_PLAIN=1)
 shell/regalia.sh           bash + zsh: prompt, LS_COLORS, grep, man pages, fzf, zsh highlighting, tab status
 shell/regalia.ps1          PowerShell: prompt, PSReadLine syntax colors, $PSStyle file colors, fzf, tab status
 emulators/
-  wezterm.lua              full config with the status bar (identical on all three OSes)
-  regalia-status.lua       the WezTerm status bar on its own (already built into wezterm.lua)
   windows-terminal.json    color scheme fragment
   windows-terminal-settings.jsonc   theme + profile defaults to paste, or merged by -PatchWindowsTerminal
   kitty.conf  alacritty.toml  ghostty/Regalia  Regalia.itermcolors
@@ -119,10 +116,6 @@ Knobs, set before the hook loads (top of `~/.bashrc`/`~/.zshrc`, or `$PROFILE`):
 
 ## Terminal setup, by app
 
-**WezTerm** (works the same on Windows, Linux and macOS): `~/.wezterm.lua` →
-`return dofile('/path/to/regalia-theme/terminal/emulators/wezterm.lua')`. `install.ps1` writes this for you if you
-have no config yet. Tabs use the same slanted cuts as the prompt, and the [status bar](#status-bar-host-ip-connection) runs along the bottom.
-
 **Windows Terminal**: `install.ps1` adds the scheme as a fragment. `-PatchWindowsTerminal` (needs PowerShell 7
 installed, but the installer itself can run from either PowerShell) also sets it as the default for every profile, sets the
 font and block cursor, and adds a violet-tab theme. Or paste `emulators/windows-terminal-settings.jsonc` into settings.json yourself.
@@ -149,7 +142,7 @@ font and block cursor, and adds a violet-tab theme. Or paste `emulators/windows-
 
 <sub>tmux with the generated theme, sample values.</sub>
 
-A strip along the bottom of the window. It starts in the bottom-right corner and builds leftward:
+A strip along the bottom of tmux. It starts in the bottom-right corner and builds leftward:
 
 ```
 [ tabs ... ]                     14:02 ◢ VPN 10.10.14.7 ◢ 192.168.1.20 ◢ HOSTNAME ┘
@@ -164,22 +157,9 @@ A strip along the bottom of the window. It starts in the bottom-right corner and
 
 Docker/Podman bridges, veth pairs, VirtualBox/VMware/Hyper-V/WSL adapters and loopback are ignored, so the IP is
 the one other machines can reach. A full-tunnel VPN that takes over the default route still shows your LAN IP
-next to the tunnel IP. Network state is cached and re-read every 10 s (WezTerm) or 5 s (tmux), never per redraw.
+next to the tunnel IP. Network state is cached and re-read every 5 s, never per redraw.
 
-It's built for two places, because the terminal app is what draws a bar, not the shell:
-
-**WezTerm** (Windows, Linux, macOS; on by default in `emulators/wezterm.lua`). It reads `ipconfig` on Windows,
-`route`/`ifconfig` on macOS, `ip` on Linux (falling back to `ifconfig`, then `hostname -I`). Options, set before the `dofile`:
-
-```lua
--- ~/.wezterm.lua
-REGALIA_STATUS = { position = 'top', show_clock = false, refresh_seconds = 30 }   -- or false to turn it off
-return dofile('/path/to/regalia-theme/terminal/emulators/wezterm.lua')
-```
-
-Keys: `position` (`'bottom'`/`'top'`), `refresh_seconds`, `show_clock`, `show_ip`, `show_connection`, `show_hostname`, `plain` (no Nerd Font glyphs).
-
-**tmux** 3.2+ (Linux, WSL, macOS). `bash terminal/install.sh --tmux` adds this to `~/.tmux.conf`; or add it yourself:
+It needs **tmux** 3.2+ (Linux, WSL, macOS). `bash terminal/install.sh --tmux` adds this to `~/.tmux.conf`; or add it yourself:
 
 ```tmux
 set -g @regalia_dir '/path/to/regalia-theme/terminal/tmux'
@@ -189,8 +169,8 @@ source-file '/path/to/regalia-theme/terminal/tmux/regalia.conf'
 Knobs, set before `source-file`: `set -g @regalia_plain 1` (no glyphs), `set -g @regalia_clock 0`, `set -g @regalia_position top`.
 Run `sh terminal/tmux/regalia-status.sh --raw` to see what it detects.
 
-**Windows Terminal, QTerminal, Kitty, Alacritty, Ghostty, iTerm2** can't run a script into their own window frame. Use
-WezTerm, or run tmux inside them (on Windows: inside WSL). Windows Terminal shows the status in its tab title instead,
+**Windows Terminal, QTerminal, Kitty, Alacritty, Ghostty, iTerm2** can't run a script into their own window frame, so
+run tmux inside them (on Windows: inside WSL). Windows Terminal also shows the status in its tab title,
 through the [shell hook](#the-shell-hook).
 
 ## Fastfetch

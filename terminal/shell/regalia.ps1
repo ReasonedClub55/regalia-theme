@@ -144,7 +144,7 @@ if (Get-Command fastfetch -CommandType Application -ErrorAction SilentlyContinue
 }
 
 # -- 6. true color for terminals that support it but don't say so -------------
-if (-not $env:COLORTERM -and ($env:WT_SESSION -or $env:TERM_PROGRAM -in @('WezTerm', 'vscode', 'iTerm.app', 'ghostty') -or $env:WEZTERM_PANE)) {
+if (-not $env:COLORTERM -and ($env:WT_SESSION -or $env:TERM_PROGRAM -in @('vscode', 'iTerm.app', 'ghostty'))) {
     $env:COLORTERM = 'truecolor'
 }
 
