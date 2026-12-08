@@ -1,5 +1,9 @@
 # regalia-theme
 
+![Regalia Theme](brand/banner.svg)
+
+![Regalia](brand/badge-regalia.svg) ![Dark](brand/badge-dark.svg) ![Paper](brand/badge-paper.svg)
+
 Set up [automatic Fastfetch and static terminal backgrounds on Windows, Kali, or Arch](platforms/README.md).
 The [terminal guide](terminal/README.md) adds the Starship prompt, shell colors, terminal color schemes and a host / IP / VPN status bar.
 The [VS Code extension](vscode/README.md) brings the same colors to the editor.
@@ -158,6 +162,11 @@ Dark is the default. For deliverables that get printed or sent as PDF:
 ```
 
 These are the same ink-light colors the vault uses for `cssclasses: print-light` exports.
+
+## Brand assets and reports
+
+- [Brand kit](brand/README.md) includes GitHub banners and badges, a social preview generator, and favicons and app icons.
+- [Engagement report](reports/README.md) includes an editable assessment template, US Letter and A4 PDFs, and dark and Paper chart colors.
 
 ## The rules (what makes it Regalia)
 
