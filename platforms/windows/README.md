@@ -14,7 +14,7 @@ pwsh.exe -NoExit -File "C:\Themes\regalia-theme\terminal\start-fastfetch.ps1"
 
 ## Prompt, colors and tab status
 
-Run the terminal installer once from PowerShell. It asks before installing Starship and JetBrainsMono Nerd Font, adds the Regalia hook to your PowerShell 7 and Windows PowerShell 5.1 profiles, installs the Regalia color scheme for Windows Terminal, installs the Regalia VS Code extension if VS Code is set up, and themes bat and git if you have them. `-PatchWindowsTerminal` also makes Regalia the default scheme and font.
+Run the terminal installer once from PowerShell. It asks before installing Starship and JetBrainsMono Nerd Font, adds the Regalia hook to your PowerShell 7 and Windows PowerShell 5.1 profiles, installs the Regalia color scheme for Windows Terminal, installs the Regalia VS Code extension if VS Code is set up, and themes bat and git if you have them. `-PatchWindowsTerminal` also makes Regalia the default scheme and font, and `-WindowsTerminalHud` adds Regalia HUD profiles with a notched frame, grid and glow drawn by a shader.
 
 ```powershell
 & "C:\Themes\regalia-theme\terminal\install.ps1" -PatchWindowsTerminal

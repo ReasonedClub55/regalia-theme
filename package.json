@@ -45,12 +45,13 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "preview": "node scripts/build.mjs && npx --yes serve -l 4321 .",
-    "test": "npm run test:sh && npm run test:fastfetch && npm run test:vscode && npm run test:tools && npm run test:install",
+    "test": "npm run test:sh && npm run test:fastfetch && npm run test:vscode && npm run test:tools && npm run test:hud && npm run test:install",
     "test:sh": "sh tests/tmux-status.test.sh",
     "test:fastfetch": "node tests/fastfetch.test.mjs",
     "test:install": "bash tests/fastfetch-install.sh",
     "test:vscode": "node tests/vscode.test.mjs",
     "test:tools": "node tests/clitools.test.mjs",
+    "test:hud": "node tests/wt-hud.test.mjs",
     "vscode:package": "node scripts/build.mjs && cd vscode && npx --yes @vscode/vsce@3 package --no-dependencies --out regalia-theme.vsix"
   },
   "peerDependencies": {
