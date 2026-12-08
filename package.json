@@ -29,7 +29,8 @@
     "./tailwind.css": "./dist/tailwind.css",
     "./tokens.json": "./dist/tokens.json",
     "./source.json": "./tokens/regalia.tokens.json",
-    "./fonts/*": "./fonts/*"
+    "./fonts/*": "./fonts/*",
+    "./charts.json": "./dist/charts.json"
   },
   "files": [
     "dist",
@@ -39,6 +40,8 @@
     "terminal",
     "desktop",
     "browser",
+    "brand",
+    "reports",
     "platforms"
   ],
   "sideEffects": [
@@ -47,7 +50,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "preview": "node scripts/build.mjs && npx --yes serve -l 4321 .",
-    "test": "npm run test:sh && npm run test:fastfetch && npm run test:vscode && npm run test:tools && npm run test:hud && npm run test:windows && npm run test:desktop && npm run test:browser && npm run test:install",
+    "test": "npm run test:sh && npm run test:fastfetch && npm run test:vscode && npm run test:tools && npm run test:hud && npm run test:windows && npm run test:desktop && npm run test:browser && npm run test:brand && npm run test:install",
     "test:sh": "sh tests/tmux-status.test.sh",
     "test:fastfetch": "node tests/fastfetch.test.mjs",
     "test:install": "bash tests/fastfetch-install.sh",
@@ -57,9 +60,12 @@
     "test:windows": "node tests/windows.test.mjs",
     "test:desktop": "node tests/desktop.test.mjs && bash tests/desktop-install.test.sh",
     "test:browser": "node tests/browser.test.mjs",
+    "test:brand": "node tests/brand.test.mjs",
     "vscode:package": "node scripts/build.mjs && cd vscode && npx --yes @vscode/vsce@3 package --no-dependencies --out regalia-theme.vsix",
     "browser:package": "node scripts/build.mjs && node scripts/render-browser.mjs",
-    "wallpaper": "node scripts/build.mjs && node scripts/render-wallpaper.cjs"
+    "wallpaper": "node scripts/build.mjs && node scripts/render-wallpaper.cjs",
+    "brand": "node scripts/brand.mjs",
+    "report:pdf": "node scripts/report.mjs"
   },
   "peerDependencies": {
     "tailwindcss": ">=3.4"

@@ -7,3 +7,5 @@ desktop/windows/*.theme text eol=crlf
 *.png binary
 *.vsix binary
 *.jpg binary
+*.ico binary
+*.pdf binary

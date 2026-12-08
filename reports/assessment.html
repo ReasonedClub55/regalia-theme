@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" data-rg-theme="paper" data-page="letter">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regalia · Engagement Report</title>
+  <link rel="stylesheet" href="../dist/regalia.css">
+  <link rel="stylesheet" href="assessment.css">
+</head>
+<body>
+<main class="rg-prose">
+  <header>
+    <p class="rg-hud rg-slashes">Regalia / Security assessment</p>
+    <h1>Engagement Report</h1>
+    <p class="report-subtitle">Example Organization · External security review</p>
+    <dl class="report-meta">
+      <div><dt>Report ID</dt><dd>EXAMPLE-001</dd></div>
+      <div><dt>Assessment window</dt><dd>1–5 December 2026</dd></div>
+      <div><dt>Distribution</dt><dd>Example only</dd></div>
+    </dl>
+  </header>
+
+  <section aria-labelledby="summary">
+    <h2 id="summary">Executive summary</h2>
+    <p>This sample assessment identified gaps in authentication and logging on a fictional customer portal. The immediate priority is requiring multifactor authentication for privileged users.</p>
+    <div class="rg-callout" data-type="warning">
+      <div class="rg-callout-title"><span class="rg-callout-icon" aria-hidden="true"></span>Priority action</div>
+      <div class="rg-callout-body">Require MFA for every privileged account and verify enforcement with a test account.</div>
+    </div>
+  </section>
+
+  <section aria-labelledby="scope">
+    <h2 id="scope">Scope and method</h2>
+    <p>The review covered the fictional customer portal at <code>portal.example.test</code> and its identity provider. Work consisted of account policy review, approved test-account checks, and review of sample audit records.</p>
+    <p>Production data and third-party infrastructure were outside scope.</p>
+  </section>
+
+  <section aria-labelledby="register">
+    <h2 id="register">Findings</h2>
+    <table>
+      <caption>Finding register</caption>
+      <thead><tr><th scope="col">ID</th><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Owner</th></tr></thead>
+      <tbody>
+        <tr><td>F-01</td><td>MFA optional for privileged accounts</td><td>High</td><td>Identity</td></tr>
+        <tr><td>F-02</td><td>Incomplete administrative audit events</td><td>Medium</td><td>Platform</td></tr>
+        <tr><td>F-03</td><td>Inconsistent sign-in timeout</td><td>Medium</td><td>Identity</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="report-page" aria-labelledby="detail">
+    <h2 id="detail">Finding detail</h2>
+    <article>
+      <p class="rg-hud rg-slashes">F-01 / High severity</p>
+      <h3>MFA optional for privileged accounts</h3>
+      <p><strong>Impact.</strong> A stolen password could allow access to the administrative portal.</p>
+      <p><strong>Evidence.</strong> The sample policy export recorded <code>mfaRequired: false</code> for the privileged group. An authorized test account reached the admin landing page with only a password.</p>
+      <p><strong>Remediation.</strong> Apply an MFA policy to privileged roles, document emergency access separately, and alert on exemptions.</p>
+      <p><strong>Retest.</strong> Confirm that a privileged test account must complete MFA and that the attempt appears in the audit log.</p>
+    </article>
+  </section>
+
+  <section aria-labelledby="progress">
+    <h2 id="progress">Remediation progress</h2>
+    <p>The example chart shows open and verified findings across three review dates.</p>
+    <figure>
+      <svg class="report-chart" viewBox="0 0 520 200" role="img" aria-labelledby="chart-title chart-desc">
+        <title id="chart-title">Open and verified findings by review date</title>
+        <desc id="chart-desc">Open findings decrease from three to two to one. Verified findings increase from zero to one to two.</desc>
+        <path class="grid" d="M48 32H384M48 72H384M48 112H384M48 152H384"/>
+        <g class="ticks" text-anchor="end"><text x="36" y="37">3</text><text x="36" y="77">2</text><text x="36" y="117">1</text><text x="36" y="157">0</text></g>
+        <g class="ticks" text-anchor="middle"><text x="52" y="179">5 Dec</text><text x="214" y="179">12 Dec</text><text x="378" y="179">19 Dec</text></g>
+        <path class="open line" d="M52 32l162 40 164 40"/>
+        <path class="verified line" d="M52 152l162-40 164-40"/>
+        <g class="open markers"><circle cx="52" cy="32" r="4"/><circle cx="214" cy="72" r="4"/><circle cx="378" cy="112" r="4"/><text x="395" y="117">Open</text></g>
+        <g class="verified markers"><rect x="48" y="148" width="8" height="8"/><rect x="210" y="108" width="8" height="8"/><rect x="374" y="68" width="8" height="8"/><text x="395" y="77">Verified</text></g>
+      </svg>
+      <figcaption>Illustrative counts for the fictional assessment.</figcaption>
+    </figure>
+  </section>
+</main>
+</body>
+</html>
