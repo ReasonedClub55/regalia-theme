@@ -1,5 +1,7 @@
 # Keep LF everywhere so shell scripts work in WSL / Git Bash even when cloned on Windows
 * text=auto eol=lf
+desktop/windows/*.reg text eol=crlf
+desktop/windows/*.theme text eol=crlf
 *.woff2 binary
 *.ttf binary
 *.png binary

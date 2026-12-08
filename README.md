@@ -3,6 +3,12 @@
 Set up [automatic Fastfetch and static terminal backgrounds on Windows, Kali, or Arch](platforms/README.md).
 The [terminal guide](terminal/README.md) adds the Starship prompt, shell colors, terminal color schemes and a host / IP / VPN status bar.
 The [VS Code extension](vscode/README.md) brings the same colors to the editor.
+The [Windows 11 desktop](desktop/windows/README.md) gets violet window borders, a Regalia accent palette, deep violet selection and the Rajdhani font, and leaves your wallpaper alone:
+
+```powershell
+& .\desktop\install.ps1            # -Uninstall puts every setting back
+```
+
 For the notched frame, grid and glow in Windows Terminal, add the [HUD profiles](terminal/README.md#windows-terminal-hud):
 
 ```powershell
