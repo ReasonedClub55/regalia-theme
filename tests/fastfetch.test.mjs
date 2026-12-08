@@ -1,0 +1,53 @@
+// Checks for terminal/fastfetch/*.jsonc. Run: node tests/fastfetch.test.mjs   (or: npm run test:fastfetch)
+// Schema validation against fastfetch's json_schema.json was done when these were written; this guards the
+// things a rebuild could break: valid JSON, logo size, gradient colors, ASCII-only plain variant.
+import { readFileSync } from "node:fs";
+import { LOGO_W, LOGO_H } from "../scripts/fastfetch.mjs";
+
+let pass = 0, fail = 0;
+const eq = (name, got, want) => {
+  if (JSON.stringify(got) === JSON.stringify(want)) pass++;
+  else { fail++; console.log(`FAIL ${name}\n   got:  ${JSON.stringify(got)}\n   want: ${JSON.stringify(want)}`); }
+};
+const load = (f) => JSON.parse(readFileSync(f, "utf8").split("\n").filter((l) => !l.startsWith("//")).join("\n"));
+const SGR = /^(1;)?38;2;\d{1,3};\d{1,3};\d{1,3}$/;
+
+for (const variant of ["regalia", "regalia-plain"]) {
+  const c = load(`terminal/fastfetch/${variant}.jsonc`);
+  const rows = c.logo.source.split("\n");
+  const vis = (r) => [...r.replace(/\x1b\[[0-9;]*m/g, "")].length;
+  eq(`${variant}: raw logo declares its size`, [c.logo.type, c.logo.width, c.logo.height], ["data-raw", LOGO_W, LOGO_H]);
+  eq(`${variant}: logo has ${LOGO_H} rows`, rows.length, LOGO_H);
+  eq(`${variant}: skull rows all ${LOGO_W} cells`, rows.slice(0, -2).every((r) => vis(r) === LOGO_W), true);
+  eq(`${variant}: wordmark fits`, vis(rows.at(-1)) <= LOGO_W && rows.at(-1).includes("R E G A L I A"), true);
+  const codes = [...c.logo.source.matchAll(/\x1b\[([0-9;]*)m/g)].map((m) => m[1]).filter((x) => x !== "0");
+  eq(`${variant}: logo colors are 24-bit SGR`, codes.length > 100 && codes.every((v) => SGR.test(v)), true);
+  eq(`${variant}: every skull row resets color`, rows.slice(0, -2).every((r) => r.endsWith("\x1b[0m")), true);
+  const rgbs = codes.map((x) => x.split(";").slice(-3).map(Number));
+  eq(`${variant}: gradient spans magenta to green-yellow`, rgbs.some(([r, g]) => r > 170 && g < 40) && rgbs.some(([, g, b]) => g > 200 && b < 100), true);
+  eq(`${variant}: key/output colors are 24-bit SGR`, Object.values(c.display.color).every((v) => SGR.test(v)), true);
+  const types = c.modules.map((m) => (typeof m === "string" ? m : m.type));
+  for (const t of ["title", "os", "localip", "command", "memory", "disk", "colors"]) eq(`${variant}: has ${t}`, types.includes(t), true);
+  const vpn = c.modules.filter((m) => m.key === "VPN");
+  eq(`${variant}: one VPN line per OS family`, vpn.map((m) => m.condition), [{ "!system": "Windows" }, { system: "Windows" }]);
+  // fastfetch runs this through `cmd /c` and re-quotes it: any " or $ in the text gets mangled (the script was printed
+  // as text with its $variables blanked). So: -EncodedCommand only, nothing cmd could touch, and it decodes to vpn-windows.ps1.
+  const m = vpn[1].text.match(/^powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand ([A-Za-z0-9+/=]+)$/);
+  eq(`${variant}: Windows VPN line is a bare -EncodedCommand (no quotes, $, %, ^, &, |, <, >)`, !!m && !/["$%^&|<>]/.test(vpn[1].text), true);
+  eq(`${variant}: Windows VPN line fits cmd's 8191-char limit`, vpn[1].text.length < 8000, true);
+  const ps1 = readFileSync("terminal/fastfetch/vpn-windows.ps1", "utf8").split("\n").filter((l) => !l.startsWith("#")).join("\n");
+  eq(`${variant}: encoded VPN script is vpn-windows.ps1`, m && Buffer.from(m[1], "base64").toString("utf16le") + "\n", ps1);
+  eq(`${variant}: Windows VPN check skips the slow CIM cmdlets and link-local addresses`, !/Get-NetAdapter|Get-NetIPAddress|Get-VpnConnection/.test(ps1) && ps1.includes("NetworkInterface]::GetAllNetworkInterfaces()") && ps1.includes("169.254."), true);
+  const keys = c.modules.filter((m) => m.key).map((m) => m.key.replace(/\{.*\}/, "").trim());
+  eq(`${variant}: keys fit key width`, keys.every((k) => k.length <= c.display.key.width), true);
+}
+const plain = readFileSync("terminal/fastfetch/regalia-plain.jsonc", "utf8");
+const nonAscii = [...new Set([...plain].filter((ch) => ch.charCodeAt(0) > 127))];
+eq("plain: pure ASCII", nonAscii, []);
+const full = load("terminal/fastfetch/regalia.jsonc");
+eq("full: skull drawn in braille", /[\u2801-\u28ff]/.test(full.logo.source), true);
+const ansi = readFileSync("terminal/fastfetch/regalia-skull.ansi", "utf8");
+eq("regalia-skull.ansi matches the logo", ansi, full.logo.source + "\n");
+
+console.log(`${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

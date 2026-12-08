@@ -1,0 +1,259 @@
+<#
+.SYNOPSIS
+  Regalia terminal installer for Windows (PowerShell 5.1 or 7+). Also sets up pwsh on Linux/macOS.
+
+.DESCRIPTION
+  Each step skips itself if already done:
+    1. installs Starship if missing (winget, else scoop)                      [Windows]
+    2. installs JetBrainsMono Nerd Font for your user (no admin needed)      [Windows]
+    3. hooks shell\regalia.ps1 into your PowerShell profile(s), backed up first
+       (Windows: both PowerShell 7 and Windows PowerShell 5.1 profiles)
+    4. installs the "Regalia" Windows Terminal color scheme as a fragment     [Windows]
+       -PatchWindowsTerminal also makes it the default + applies the Regalia tab theme
+        (needs PowerShell 7 installed; works when this script is started from 5.1 too)
+
+  The profile hook references THIS checkout, so `git pull` updates every shell at once.
+  The Fastfetch snapshot when a tab opens is set up separately: see platforms\windows\README.md.
+
+.EXAMPLE
+  .\install.ps1
+  .\install.ps1 -Yes -PatchWindowsTerminal
+  .\install.ps1 -Uninstall
+#>
+[CmdletBinding()]
+param(
+    [switch]$Yes,
+    [switch]$NoStarship,
+    [switch]$NoFont,
+    [switch]$NoProfile,
+    [switch]$NoEmulators,
+    [switch]$PatchWindowsTerminal,
+    [switch]$Uninstall
+)
+
+$ErrorActionPreference = 'Stop'
+# Pure ASCII on purpose: Windows PowerShell 5.1 reads BOM-less scripts as ANSI.
+
+$Dir      = $PSScriptRoot
+$Hook     = [IO.Path]::Combine($Dir, 'shell', 'regalia.ps1')
+$Begin    = '# >>> regalia-theme >>>'
+$End      = '# <<< regalia-theme <<<'
+$FontBase = 'https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono'
+$OnWindows = ($PSVersionTable.PSVersion.Major -lt 6) -or $IsWindows
+
+# -- output in the house style ----------------------------------------------
+$esc = [char]27
+function Step($t) { Write-Host ""; Write-Host "$esc[1;38;2;0;240;255m///$esc[0m $esc[1;38;2;200;0;255m$t$esc[0m" }
+function Ok($t)   { Write-Host "  $esc[38;2;57;255;20m+$esc[0m $t" }
+function Skip($t) { Write-Host "  $esc[38;2;136;136;136m- $t$esc[0m" }
+function Warn($t) { Write-Host "  $esc[38;2;252;238;10m!$esc[0m $t" }
+function Ask($t) {
+    if ($Yes) { return $true }
+    $a = Read-Host "  ? $t [Y/n]"
+    return ($a -eq '' -or $a -match '^[yY]')
+}
+
+# Run an external program without letting its stderr chatter (warnings, Node deprecation notices) stop the
+# installer: Windows PowerShell 5.1 turns redirected stderr into error records, and under
+# $ErrorActionPreference = 'Stop' the first one ends the script. Success is the exit code alone
+# ($LASTEXITCODE stays set). -Output returns stdout as strings; otherwise all output is discarded.
+function Invoke-Native {
+    param([Parameter(Mandatory = $true)][string]$Exe, [string[]]$Arguments = @(), [switch]$Output)
+    $old = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        if ($Output) { return @(& $Exe @Arguments 2>$null | ForEach-Object { "$_" }) }
+        & $Exe @Arguments *> $null
+    } finally { $ErrorActionPreference = $old }
+}
+
+$Utf8Bom = New-Object System.Text.UTF8Encoding $true
+function Read-Text($path) { if (Test-Path $path) { [IO.File]::ReadAllText($path) } else { '' } }
+function Remove-Block([string]$text) {
+    $pattern = '(?s)\r?\n?' + [regex]::Escape($Begin) + '.*?' + [regex]::Escape($End) + '\r?\n?'
+    return ([regex]::Replace($text, $pattern, "`r`n")).TrimEnd()
+}
+function Set-Block($path, $body) {
+    $dir = Split-Path -Parent $path
+    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    if ((Test-Path $path) -and -not (Test-Path "$path.regalia-bak")) { Copy-Item $path "$path.regalia-bak" }
+    $text = Remove-Block (Read-Text $path)
+    $nl = [Environment]::NewLine
+    $new = $text + $(if ($text) { $nl + $nl } else { '' }) + $Begin + $nl + $body + $nl + $End + $nl
+    [IO.File]::WriteAllText($path, $new, $Utf8Bom)
+}
+
+function Get-ProfileTargets {
+    if ($OnWindows) {
+        $docs = [Environment]::GetFolderPath('MyDocuments')   # follows OneDrive redirection
+        @((Join-Path $docs 'PowerShell\profile.ps1'), (Join-Path $docs 'WindowsPowerShell\profile.ps1'))
+    } else {
+        @($PROFILE.CurrentUserAllHosts)
+    }
+}
+
+function Get-WTSettingsPaths {
+    $l = $env:LOCALAPPDATA
+    @(
+        "$l\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json",
+        "$l\Packages\Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe\LocalState\settings.json",
+        "$l\Microsoft\Windows Terminal\settings.json"
+    ) | Where-Object { Test-Path $_ }
+}
+$WTFragment = if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\Fragments\Regalia\regalia.json' } else { $null }
+
+Write-Host "$esc[1;38;2;0;240;255m/// REGALIA$esc[0m $esc[38;2;136;136;136mterminal installer$esc[0m"
+
+# -- uninstall ---------------------------------------------------------------
+if ($Uninstall) {
+    Step 'Removing hooks'
+    foreach ($p in Get-ProfileTargets) {
+        $t = Read-Text $p
+        if ($t.Contains($Begin)) { [IO.File]::WriteAllText($p, (Remove-Block $t) + [Environment]::NewLine, $Utf8Bom); Ok "cleaned $p" }
+    }
+    if ($WTFragment -and (Test-Path $WTFragment)) { Remove-Item (Split-Path -Parent $WTFragment) -Recurse -Force; Ok 'removed Windows Terminal fragments (Regalia scheme, and HUD profiles from an earlier install)' }
+    # bat and git settings that an earlier, fuller version of this installer added
+    $batExe = Get-Command bat -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($batExe) {
+        $batCfg = @(Invoke-Native $batExe.Source @('--config-file') -Output)[0]
+        $t = Read-Text $batCfg
+        if ($t.Contains($Begin)) { [IO.File]::WriteAllText($batCfg, (Remove-Block $t), (New-Object System.Text.UTF8Encoding $false)); Ok "cleaned $batCfg" }
+    }
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+        $inc = @(Invoke-Native git @('config', '--global', '--get-all', 'include.path') -Output) | Where-Object { $_ -like '*regalia.gitconfig' }
+        if ($inc) { Invoke-Native git @('config', '--global', '--unset-all', 'include.path', 'regalia\.gitconfig'); Ok 'removed the Regalia include from ~/.gitconfig' }
+    }
+    Skip 'Starship, the font, theme files and settings.json backups were left in place'
+    return
+}
+
+# -- 1. starship -------------------------------------------------------------
+Step 'Starship prompt'
+if ($NoStarship) { Skip 'skipped (-NoStarship)' }
+elseif (Get-Command starship -ErrorAction SilentlyContinue) { Ok ("already installed: " + ((& starship --version) | Select-Object -First 1)) }
+elseif (-not $OnWindows) { Warn 'not found: run ./install.sh (or brew install starship), then re-run this' }
+elseif ((Get-Command winget -ErrorAction SilentlyContinue) -and (Ask 'Install Starship with winget?')) {
+    winget install --id Starship.Starship --exact --silent --accept-source-agreements --accept-package-agreements | Out-Null
+    Ok 'installed via winget (available in new terminals)'
+}
+elseif ((Get-Command scoop -ErrorAction SilentlyContinue) -and (Ask 'Install Starship with scoop?')) {
+    scoop install starship | Out-Null
+    Ok 'installed via scoop'
+}
+else { Warn 'not installed: the profile hook falls back to a built-in prompt with the same look' }
+
+# -- 2. font -----------------------------------------------------------------
+Step 'JetBrainsMono Nerd Font'
+if ($NoFont) { Skip 'skipped (-NoFont)' }
+elseif (-not $OnWindows) { Skip 'not Windows: install.sh handles fonts on Linux/macOS' }
+else {
+    $regPath  = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
+    $haveFont = $false
+    foreach ($k in @($regPath, 'HKLM:\Software\Microsoft\Windows NT\CurrentVersion\Fonts')) {
+        $props = Get-ItemProperty -Path $k -ErrorAction SilentlyContinue
+        if ($props -and ($props.PSObject.Properties.Name -match 'JetBrainsMono\s*Nerd Font|JetBrainsMonoNerdFont')) { $haveFont = $true }
+    }
+    if ($haveFont) { Ok 'already installed' }
+    elseif (Ask 'Download and install JetBrainsMono Nerd Font for your user (no admin)?') {
+        $tmp = Join-Path ([IO.Path]::GetTempPath()) ('regalia-font-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $tmp | Out-Null
+        $oldPP = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'   # 5.1 downloads crawl with the progress bar
+        try {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+            $extracted = $false
+            if (Get-Command tar.exe -ErrorAction SilentlyContinue) {
+                try {
+                    Invoke-WebRequest "$FontBase.tar.xz" -OutFile "$tmp\font.tar.xz" -UseBasicParsing
+                    Invoke-Native tar.exe @('-xf', "$tmp\font.tar.xz", '-C', $tmp)
+                    $extracted = [bool](Get-ChildItem $tmp -Filter 'JetBrainsMonoNerdFont-*.ttf')
+                } catch { $extracted = $false }
+            }
+            if (-not $extracted) {   # older Windows tar can't do .xz: fall back to the (big) zip
+                Invoke-WebRequest "$FontBase.zip" -OutFile "$tmp\font.zip" -UseBasicParsing
+                Expand-Archive "$tmp\font.zip" -DestinationPath $tmp -Force
+            }
+            $fontDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
+            New-Item -ItemType Directory -Path $fontDir -Force | Out-Null
+            $files = Get-ChildItem $tmp -Filter 'JetBrainsMonoNerdFont-*.ttf'
+            foreach ($f in $files) {
+                $dest = Join-Path $fontDir $f.Name
+                Copy-Item $f.FullName $dest -Force
+                $style = $f.BaseName -replace '^JetBrainsMonoNerdFont-', ''
+                New-ItemProperty -Path $regPath -Name "JetBrainsMono Nerd Font $style (TrueType)" -Value $dest -PropertyType String -Force | Out-Null
+            }
+            Ok "installed $($files.Count) styles (restart open terminals to see it)"
+        } finally {
+            $ProgressPreference = $oldPP
+            Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    } else { Warn 'skipped: icons in the prompt need a Nerd Font (or set $env:REGALIA_PLAIN = 1)' }
+}
+
+# -- 3. profile hook ---------------------------------------------------------
+Step 'PowerShell profile'
+if ($NoProfile) { Skip 'skipped (-NoProfile)' }
+else {
+    if ($OnWindows) {
+        # Downloaded-as-zip checkouts carry the "from the internet" mark, which RemoteSigned blocks
+        Get-ChildItem $Dir -Recurse -Filter '*.ps1' | Unblock-File -ErrorAction SilentlyContinue
+        $policy = Get-ExecutionPolicy
+        if ($policy -in @('Restricted', 'AllSigned', 'Undefined')) {
+            if (Ask "Execution policy is '$policy', which stops profiles from loading. Set CurrentUser to RemoteSigned?") {
+                Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
+                Ok 'execution policy: RemoteSigned (CurrentUser)'
+            } else { Warn 'profiles will not load until the execution policy allows local scripts' }
+        }
+    }
+    $hookPath = $Hook.Replace("'", "''")
+    $body = "# Regalia terminal theme: $Dir`r`n`$regaliaHook = '$hookPath'`r`nif (Test-Path `$regaliaHook) { . `$regaliaHook }`r`nRemove-Variable regaliaHook -ErrorAction SilentlyContinue"
+    if (-not $OnWindows) { $body = $body.Replace("`r`n", "`n") }
+    foreach ($p in Get-ProfileTargets) { Set-Block $p $body; Ok $p }
+    Skip 'originals saved once as *.regalia-bak'
+}
+
+# -- 4. terminal emulators ---------------------------------------------------
+Step 'Terminal emulators'
+if ($NoEmulators) { Skip 'skipped (-NoEmulators)' }
+else {
+    if ($OnWindows -and $WTFragment) {
+        New-Item -ItemType Directory -Path (Split-Path -Parent $WTFragment) -Force | Out-Null
+        Copy-Item (Join-Path $Dir 'emulators\windows-terminal.json') $WTFragment -Force
+        Ok 'Windows Terminal: "Regalia" color scheme installed (fragment)'
+
+        $hudFile = Join-Path (Split-Path -Parent $WTFragment) 'regalia-hud.json'
+        if (Test-Path $hudFile) { Skip 'Windows Terminal HUD profiles from an earlier install were left in place (-Uninstall removes them)' }
+
+        $wtFiles = @(Get-WTSettingsPaths)
+        if ($PatchWindowsTerminal) {
+            # The merge needs PowerShell 7 (settings.json has comments). From 5.1 it runs through pwsh.exe.
+            $patch = Join-Path $Dir 'patch-windows-terminal.ps1'
+            $snippetFile = Join-Path $Dir 'emulators\windows-terminal-settings.jsonc'
+            $pwsh = Get-Command pwsh -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $wtFiles) {
+                Warn 'Windows Terminal settings.json not found (open Windows Terminal once, then re-run)'
+            } elseif ($PSVersionTable.PSVersion.Major -lt 7 -and -not $pwsh) {
+                Warn '-PatchWindowsTerminal needs PowerShell 7: winget install Microsoft.PowerShell, then re-run. Or paste emulators\windows-terminal-settings.jsonc by hand.'
+            } else {
+                $done = @(); $err = $null
+                try {
+                    if ($PSVersionTable.PSVersion.Major -ge 7) { $done = @(& $patch -Snippet $snippetFile -Files ($wtFiles -join '|')) }
+                    else {
+                        $done = @(Invoke-Native $pwsh.Source @('-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $patch, '-Snippet', $snippetFile, '-Files', ($wtFiles -join '|')) -Output)
+                        if ($LASTEXITCODE -ne 0) { $err = "pwsh exited with $LASTEXITCODE" }
+                    }
+                } catch { $err = $_.Exception.Message }
+                foreach ($line in ($done | Where-Object { $_ -like '*|*' })) {
+                    $f, $bak = $line -split '\|', 2
+                    Ok "Windows Terminal: Regalia set as default theme + scheme ($f; backup $(Split-Path -Leaf $bak); comments in it were dropped)"
+                }
+                if ($err) { Warn "Windows Terminal patch stopped ($err). Backups sit next to settings.json; or paste emulators\windows-terminal-settings.jsonc by hand." }
+            }
+        } else {
+            Skip 'Windows Terminal: re-run with -PatchWindowsTerminal to make Regalia the default, or pick it under Settings > Profiles > Defaults > Appearance'
+        }
+    }
+}
+
+Step 'Done'
+Write-Host "  Open a new terminal. Font: $esc[1;38;2;200;0;255mJetBrainsMono Nerd Font$esc[0m (Windows Terminal: set by -PatchWindowsTerminal)."
+Write-Host "  $esc[38;2;136;136;136mPrompt config: $(Join-Path $Dir 'starship.toml')$esc[0m"

@@ -157,6 +157,33 @@
     "syntax-value":       { "$value": "#a84300" }
   },
 
+  "terminal": {
+    "$type": "color",
+    "$description": "16-color ANSI palette + terminal chrome. Feeds every terminal theme in terminal/ and is exposed as --rg-term-<name> (for xterm.js etc.). Bright variants of red/green/yellow/blue/cyan are terminal-only additions.",
+    "background":     { "$value": "{color.surface.void}" },
+    "foreground":     { "$value": "{color.ink.normal}" },
+    "cursor":         { "$value": "{color.brand.cyan}", "$description": "The vault's caret is cyan" },
+    "cursor-text":    { "$value": "{color.ink.black}" },
+    "selection":      { "$value": "#450956", "$description": "Violet 28% flattened onto void (terminals need opaque colors)" },
+    "selection-text": { "$value": "{color.ink.white}" },
+    "black":          { "$value": "{color.surface.panel}" },
+    "red":            { "$value": "{color.brand.red}" },
+    "green":          { "$value": "{color.brand.green}" },
+    "yellow":         { "$value": "{color.brand.yellow}" },
+    "blue":           { "$value": "{color.brand.cerulean}" },
+    "magenta":        { "$value": "{color.brand.violet}" },
+    "cyan":           { "$value": "{color.brand.cyan}" },
+    "white":          { "$value": "{color.ink.muted}" },
+    "bright-black":   { "$value": "{color.ink.dim}" },
+    "bright-red":     { "$value": "#ff5470" },
+    "bright-green":   { "$value": "#7dff63" },
+    "bright-yellow":  { "$value": "#fff35c" },
+    "bright-blue":    { "$value": "#6bbcff" },
+    "bright-magenta": { "$value": "{color.brand.violet-bright}" },
+    "bright-cyan":    { "$value": "#7af8ff" },
+    "bright-white":   { "$value": "{color.ink.white}" }
+  },
+
   "font": {
     "family": {
       "$type": "fontFamily",

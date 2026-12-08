@@ -1,12 +1,13 @@
 // Regalia fastfetch configs (terminal/fastfetch/*.jsonc), built from the token palette.
+// Built as objects and serialized, so the shell snippets inside never need hand-escaping.
 import { readFileSync } from "node:fs";
 
 // ── logo: the Regalia skull in braille dots, one 24-bit color per column (the gradient) ──
 // Source: art/regalia-braille.json (dot masks in U+2800 bit order + column colors).
 // Printed as a raw ANSI logo ("data-raw"), so fastfetch needs its width and height.
 const ART = JSON.parse(readFileSync(new URL("../art/regalia-braille.json", import.meta.url), "utf8"));
-const LOGO_W = ART.rows[0].length; // cells per logo row
-const LOGO_H = ART.rows.length + 2; // skull rows, a blank row, the wordmark
+export const LOGO_W = ART.rows[0].length; // cells per logo row
+export const LOGO_H = ART.rows.length + 2; // skull rows, a blank row, the wordmark
 
 // ASCII stand-in for one 2x4 braille cell (plain variant): pick by how many dots and where they sit
 function asciiCell(v) {
@@ -21,7 +22,7 @@ function asciiCell(v) {
   return top ? "'" : ".";
 }
 
-function skullRows(plain, sgr) {
+export function skullRows(plain, sgr) {
   const E = (code) => `\x1b[${code}m`;
   const rows = ART.rows.map((row) => {
     let out = "", cur = "";
@@ -39,8 +40,11 @@ function skullRows(plain, sgr) {
   return rows;
 }
 
-export function buildFastfetch(palette, hexToChannels, plain) {
-  const sgr = (name, bold) => (bold ? "1;" : "") + "38;2;" + hexToChannels(palette[name]).replaceAll(" ", ";");
+export function vpnWindowsScript(P, rgb) { return buildFastfetch(P, rgb, false, true); }
+
+export function buildFastfetch(P, rgb, plain, scriptOnly) {
+  const sgr = (name, bold) => (bold ? "1;" : "") + "38;2;" + rgb(P[name]).join(";");
+  const esc = (name, bold) => `\\033[${sgr(name, bold)}m`; // for printf in sh
   const fmt = (name, bold) => `{#${sgr(name, bold)}}`;     // fastfetch format color
 
   const header = (label) => ({
@@ -48,6 +52,33 @@ export function buildFastfetch(palette, hexToChannels, plain) {
     format: `${fmt("cyan", true)}///{#} ${fmt("white", true)}${label}{#} ${fmt("steel")}${plain ? "-".repeat(28 - label.length) : "─".repeat(28 - label.length)}{#}`,
   });
 
+  // VPN line. Unix: reuse the tmux status script's detection (needs the shell hook's $REGALIA_TERMINAL).
+  const vpnUnix = [
+    `f="\${REGALIA_TERMINAL:-$HOME/regalia-theme/terminal}/tmux/regalia-status.sh"`,
+    `if [ -f "$f" ]; then sh "$f" --raw; else echo "0||||"; fi | awk -F'|' '{ if ($3 != "") printf "${esc("cyan", true)}%s${esc("dim")} / %s\\033[0m\\n", $3, $2; else printf "${esc("dim")}off\\033[0m\\n" }'`,
+  ].join("; ");
+  // Windows: the first adapter that is up, looks like a tunnel (by name or description, or a built-in
+  // RAS/PPP VPN) and has a real IPv4 address. A 169.254.x.x address means the tunnel is not connected.
+  // Straight from .NET: the CIM cmdlets (Get-NetAdapter, Get-VpnConnection) take a second or two to load.
+  // fastfetch runs command text through `cmd /c` and re-quotes it, so a script passed as -Command "..."
+  // reaches PowerShell as a quoted string: it prints the text with every $variable blanked instead of running it.
+  // -EncodedCommand (base64 of UTF-16LE) has no quotes or $ for cmd to touch. Readable copy: fastfetch/vpn-windows.ps1
+  const e = (name, bold) => `[char]27+'[${sgr(name, bold)}m'`;
+  const vpnWinScript = [
+    "$rx = 'wireguard|wintun|tap-windows|openvpn|tailscale|anyconnect|cisco|pangp|globalprotect|fortinet|forticlient|zerotier|nordlynx|mullvad|proton|vpn'",
+    "$hit = $null; $ip = $null",
+    "foreach ($n in [System.Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()) {",
+    "  if ($n.OperationalStatus -ne 'Up' -or -not ($n.NetworkInterfaceType -eq 'Ppp' -or ($n.Description + ' ' + $n.Name) -match $rx)) { continue }",
+    "  $v4 = @($n.GetIPProperties().UnicastAddresses | Where-Object { $_.Address.AddressFamily -eq 'InterNetwork' -and -not $_.Address.ToString().StartsWith('169.254.') })",
+    "  if ($v4) { $hit = $n; $ip = $v4[0].Address.ToString(); break }",
+    "}",
+    `if ($hit) { ${e("cyan", true)} + $ip + ${e("dim")} + ' / ' + $hit.Name + [char]27 + '[0m' } ` +
+      `else { ${e("dim")} + 'off' + [char]27 + '[0m' }`,
+  ].join("\n");
+  const vpnWin = "powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + Buffer.from(vpnWinScript, "utf16le").toString("base64");
+
+  if (scriptOnly) return vpnWinScript + "\n";
+  const key = (k) => k; // string keys, aligned by display.key.width
   const bar = plain ? { elapsed: "#", total: "-" } : { elapsed: "■", total: "■" };
 
   return {
@@ -80,30 +111,43 @@ export function buildFastfetch(palette, hexToChannels, plain) {
         format: `${fmt("violet", true)}{user-name}${fmt("faint")}@${fmt("cyan", true)}{host-name}{#}`,
       },
       header("SYSTEM"),
-      { type: "os", key: "OS" },
-      { type: "host", key: "MACHINE" },
-      { type: "kernel", key: "KERNEL" },
-      { type: "uptime", key: "UPTIME" },
-      { type: "packages", key: "PACKAGES" },
-      { type: "shell", key: "SHELL" },
-      { type: "terminal", key: "TERMINAL" },
+      { type: "os", key: key("OS") },
+      { type: "host", key: key("MACHINE") },
+      { type: "kernel", key: key("KERNEL") },
+      { type: "uptime", key: key("UPTIME") },
+      { type: "packages", key: key("PACKAGES") },
+      { type: "shell", key: key("SHELL") },
+      { type: "terminal", key: key("TERMINAL") },
       header("HARDWARE"),
-      { type: "cpu", key: "CPU", format: "{name} ({cores-logical})" },
-      { type: "gpu", key: "GPU", format: "{name}" },
-      { type: "memory", key: "MEMORY", format: "{percentage-bar} {used} / {total} {percentage}" },
-      { type: "disk", key: "DISK {mountpoint}", format: "{size-percentage-bar} {size-used} / {size-total} {size-percentage}" },
+      { type: "cpu", key: key("CPU"), format: "{name} ({cores-logical})" },
+      { type: "gpu", key: key("GPU"), format: "{name}" },
+      { type: "memory", key: key("MEMORY"), format: "{percentage-bar} {used} / {total} {percentage}" },
+      { type: "disk", key: key("DISK {mountpoint}"), format: "{size-percentage-bar} {size-used} / {size-total} {size-percentage}" },
       header("NETWORK"),
       {
         type: "localip",
-        key: "LAN",
+        key: key("LAN"),
         defaultRouteOnly: true,
         showIpv4: true,
         showIpv6: false,
         showPrefixLen: false,
         format: `{ipv4} ${fmt("dim")}/ {ifname}{#}`,
       },
+      { type: "command", key: key("VPN"), text: vpnUnix, condition: { "!system": "Windows" } },
+      { type: "command", key: key("VPN"), text: vpnWin, condition: { system: "Windows" } },
       "break",
       { type: "colors", symbol: "block", paddingLeft: 0, block: { width: 3 } },
     ],
   };
+}
+
+export function fastfetchFile(obj, banner, plain) {
+  const head = [
+    `// ${banner}`,
+    `// Regalia for fastfetch 2.48+ (Windows, Linux, macOS)${plain ? ", ASCII variant: no Nerd Font needed" : ""}.`,
+    "//   fastfetch -c /path/to/regalia-theme/terminal/fastfetch/" + (plain ? "regalia-plain.jsonc" : "regalia.jsonc"),
+    "// The Regalia shell hooks do this for you when you have no fastfetch config of your own.",
+    "",
+  ].join("\n");
+  return head + JSON.stringify(obj, null, 2) + "\n";
 }
