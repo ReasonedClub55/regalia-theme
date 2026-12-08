@@ -3,7 +3,8 @@
   Regalia desktop installer for Windows 11 (PowerShell 5.1 or 7+).
 
 .DESCRIPTION
-  Themes Windows 11 in the Regalia palette without touching your desktop background.
+  Themes Windows 11 in the Regalia palette. Your desktop background is left alone
+  unless you pass -Wallpaper.
   Every setting it changes is saved once to %LOCALAPPDATA%\regalia-theme\windows-restore.json,
   and -Uninstall puts everything back.
 
@@ -12,7 +13,7 @@
     2. Dark mode and crisp surfaces (AppsUseLightTheme=0, SystemUsesLightTheme=0, transparency off)
     3. Window borders and title bars (DWM): violet active frame (#c800ff), plum inactive (#1b111f)
     4. Accent palette and selection: 8-step Regalia AccentPalette + deep violet selection & marquee
-  Your desktop background is never touched.
+    5. Desktop background: only with -Wallpaper (the Regalia skull, in the render closest to your screen's shape)
 
   Terminal prompt, Windows Terminal, VS Code and CLI tools are separate:
     ..\terminal\install.ps1 -PatchWindowsTerminal
@@ -20,6 +21,7 @@
 .EXAMPLE
   .\desktop\install.ps1
   .\desktop\install.ps1 -Yes
+  .\desktop\install.ps1 -Wallpaper
   .\desktop\install.ps1 -DryRun
   .\desktop\install.ps1 -Uninstall
 #>
@@ -27,6 +29,7 @@
 param(
     [switch]$Yes,
     [switch]$DryRun,
+    [switch]$Wallpaper,
     [switch]$KeepTransparency,
     [switch]$NoFonts,
     [switch]$NoRestartExplorer,
@@ -40,6 +43,7 @@ $ErrorActionPreference = 'Stop'
 $Dir       = $PSScriptRoot
 $WinDir    = Join-Path $Dir 'windows'
 $FontsDir  = Join-Path $Dir 'fonts'
+$WallDir   = Join-Path $Dir 'wallpaper'
 $PalFile   = Join-Path $WinDir 'palette.json'
 $OnWindows = ($PSVersionTable.PSVersion.Major -lt 6) -or $IsWindows
 
@@ -75,7 +79,7 @@ if (-not (Test-Path $PalFile)) {
 }
 $Palette = Get-Content -Path $PalFile -Raw | ConvertFrom-Json
 
-# -- Win32 interop for live theme broadcast and fonts -------------------------
+# -- Win32 interop for live theme broadcast, fonts, and opt-in wallpaper -----
 if ($OnWindows -and -not $DryRun -and -not ('Regalia.Win32' -as [type])) {
     Add-Type -TypeDefinition @"
 using System;
@@ -87,6 +91,9 @@ namespace Regalia {
         public const uint WM_SYSCOLORCHANGE = 0x0015;
         public const uint WM_FONTCHANGE = 0x001D;
         public const uint SMTO_ABORTIFHUNG = 0x0002;
+        public const uint SPI_SETDESKWALLPAPER = 0x0014;
+        public const uint SPIF_UPDATEINIFILE = 0x01;
+        public const uint SPIF_SENDCHANGE = 0x02;
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         public static extern IntPtr SendMessageTimeoutW(
@@ -95,6 +102,13 @@ namespace Regalia {
 
         [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
         public static extern int AddFontResourceW(string lpszFilename);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        public static extern bool SystemParametersInfoW(
+            uint uiAction, uint uiParam, string pvParam, uint fWinIni);
+
+        [DllImport("user32.dll")]
+        public static extern int GetSystemMetrics(int nIndex);
     }
 }
 "@
@@ -120,6 +134,7 @@ function New-EmptyState {
         version   = 1
         createdAt = (Get-Date).ToString('o')
         registry  = [ordered]@{}
+        wallpaper = [ordered]@{ changed = $false; path = ''; style = ''; tile = '' }
     }
 }
 
@@ -133,8 +148,14 @@ function Load-State {
             $state.registry[$p.Name] = $p.Value
         }
     }
-    # Older versions of this script also backed up Windhawk mod settings and the
-    # wallpaper. Carry those entries along untouched so they are never lost.
+    if ($raw.wallpaper) {
+        $state.wallpaper.changed = [bool]$raw.wallpaper.changed
+        $state.wallpaper.path    = [string]$raw.wallpaper.path
+        $state.wallpaper.style   = [string]$raw.wallpaper.style
+        $state.wallpaper.tile    = [string]$raw.wallpaper.tile
+    }
+    # Older versions of this script also backed up Windhawk mod settings.
+    # Carry those entries along untouched so they are never lost.
     foreach ($p in $raw.PSObject.Properties) {
         if (-not $state.Contains($p.Name)) { $state[$p.Name] = $p.Value }
     }
@@ -236,11 +257,22 @@ if ($Uninstall) {
     }
     if (-not $DryRun) { Ok "restored $regCount registry setting(s)" }
 
-    $older = @()
-    if ($state.Contains('windhawk') -and @($state.windhawk.PSObject.Properties).Count -gt 0) { $older += 'Windhawk mod settings' }
-    if ($state.Contains('wallpaper') -and $state.wallpaper.changed) { $older += 'wallpaper' }
-    if ($older.Count -gt 0) {
-        Warn "the restore file also holds backups from an older version of this script ($($older -join ', ')); they were not restored"
+    if ($state.wallpaper.changed) {
+        if ($DryRun) {
+            Skip "[dry-run] restore wallpaper -> $($state.wallpaper.path)"
+        } else {
+            $deskKey = 'HKCU:\Control Panel\Desktop'
+            if ($state.wallpaper.style -ne '') { Set-ItemProperty -Path $deskKey -Name 'WallpaperStyle' -Value $state.wallpaper.style }
+            if ($state.wallpaper.tile  -ne '') { Set-ItemProperty -Path $deskKey -Name 'TileWallpaper'  -Value $state.wallpaper.tile }
+            [void][Regalia.Win32]::SystemParametersInfoW(
+                [Regalia.Win32]::SPI_SETDESKWALLPAPER, 0, $state.wallpaper.path,
+                [Regalia.Win32]::SPIF_UPDATEINIFILE -bor [Regalia.Win32]::SPIF_SENDCHANGE)
+            Ok "wallpaper restored ($($state.wallpaper.path))"
+        }
+    }
+
+    if ($state.Contains('windhawk') -and @($state.windhawk.PSObject.Properties).Count -gt 0) {
+        Warn 'the restore file also holds Windhawk mod settings saved by an older version of this script; they were not restored'
         $keep = Join-Path $StateDir 'windows-restore-older.json'
         if ($DryRun) { Skip "[dry-run] keep it as $keep" }
         else { Move-Item -Path $RestoreFile -Destination $keep -Force; Skip "kept as $keep" }
@@ -343,7 +375,44 @@ if (-not $DryRun) {
     Ok "8-step Regalia AccentPalette + deep violet selection ($($Palette.hex.sel)) and marquee ($($Palette.hex.violet))"
 }
 
-# -- 5. Persist restore state & refresh shell --------------------------------
+# -- 5. Desktop background (left alone unless -Wallpaper) --------------------
+Step 'Desktop background'
+# One render per screen shape (scripts/desktop.mjs WALLPAPERS), so "Fill" never crops the frame.
+$walls = @(@(3840, 2160), @(2880, 1800), @(2560, 1920), @(3440, 1440))
+if (-not $Wallpaper) {
+    Skip 'left untouched (pass -Wallpaper to use the Regalia wallpaper)'
+} else {
+    $sw = 16; $sh = 9
+    if ($OnWindows -and ('Regalia.Win32' -as [type])) {
+        $sw = [Regalia.Win32]::GetSystemMetrics(0); $sh = [Regalia.Win32]::GetSystemMetrics(1)
+        if ($sw -le 0 -or $sh -le 0) { $sw = 16; $sh = 9 }
+    }
+    $best = $walls | Sort-Object { [Math]::Abs(($_[0] / $_[1]) - ($sw / $sh)) } | Select-Object -First 1
+    $WallPath = Join-Path $WallDir ("regalia-{0}x{1}.jpg" -f $best[0], $best[1])
+    if (-not (Test-Path $WallPath)) {
+        Warn "Regalia wallpaper not found at $WallPath"
+    } elseif ($DryRun) {
+        Skip "[dry-run] set wallpaper -> $WallPath"
+    } else {
+        if (-not $State.wallpaper.changed) {
+            $curWall  = (Get-ItemProperty -Path $deskKey -Name 'WallPaper'      -ErrorAction SilentlyContinue).WallPaper
+            $curStyle = (Get-ItemProperty -Path $deskKey -Name 'WallpaperStyle' -ErrorAction SilentlyContinue).WallpaperStyle
+            $curTile  = (Get-ItemProperty -Path $deskKey -Name 'TileWallpaper'  -ErrorAction SilentlyContinue).TileWallpaper
+            $State.wallpaper.changed = $true
+            $State.wallpaper.path    = [string]$curWall
+            $State.wallpaper.style   = [string]$curStyle
+            $State.wallpaper.tile    = [string]$curTile
+        }
+        Set-ItemProperty -Path $deskKey -Name 'WallpaperStyle' -Value '10'
+        Set-ItemProperty -Path $deskKey -Name 'TileWallpaper'  -Value '0'
+        [void][Regalia.Win32]::SystemParametersInfoW(
+            [Regalia.Win32]::SPI_SETDESKWALLPAPER, 0, $WallPath,
+            [Regalia.Win32]::SPIF_UPDATEINIFILE -bor [Regalia.Win32]::SPIF_SENDCHANGE)
+        Ok "wallpaper set: $WallPath ($($sw)x$($sh) screen)"
+    }
+}
+
+# -- 6. Persist restore state & refresh shell --------------------------------
 Save-State $State
 Broadcast-ThemeChange
 Restart-ExplorerShell

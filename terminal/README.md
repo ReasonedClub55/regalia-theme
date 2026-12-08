@@ -163,6 +163,8 @@ To put the shader on a profile you already have, add to it in settings.json:
 `"experimental.pixelShaderPath": "C:\\path\\to\\regalia-theme\\terminal\\emulators\\windows-terminal-hud.hlsl"`
 and `"padding": "12, 10"`. `-Uninstall` removes the HUD profiles with the rest.
 
+On Kali / Xfce, `../desktop/install.sh` sets up QTerminal and xfce4-terminal for you along with the rest of the desktop.
+
 **QTerminal** (Kali's default): copy `emulators/Regalia.colorscheme` to `~/.config/qterminal.org/color-schemes/`, then pick
 **Regalia** under Preferences → Appearance → Color scheme.
 
