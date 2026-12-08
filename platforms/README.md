@@ -10,15 +10,11 @@ Keep the checkout at a stable path. The guides point the shell to the generated 
 
 ## Bash and Zsh startup on Linux or WSL
 
-After installing Fastfetch, try `sh terminal/start-fastfetch.sh` from the repo root in a terminal. To have it run once on shell startup, add the following to the rc file for the shell you use (usually `~/.zshrc` or `~/.bashrc`). Adjust the checkout path. If you already launch Fastfetch there or have enabled the old `REGALIA_FETCH=1` hook, replace that startup invocation so you get one banner.
+From the repo root, run `bash terminal/install.sh` as your normal user, then open a new terminal tab. The installer enables Fastfetch for interactive Bash and Zsh sessions, including Zsh configurations that use `ZDOTDIR`. Rerunning the installer updates its own entry if you move the checkout. Use `bash terminal/install.sh --uninstall` to remove entries it added.
 
-```sh
-case $- in
-  *i*) sh "$HOME/regalia-theme/terminal/start-fastfetch.sh" ;;
-esac
-```
+If you previously configured Fastfetch startup yourself, keep one invocation. Remove a custom startup command or disable the old Regalia hook's `REGALIA_FETCH=1` setting when switching to this installer. To check the launcher on its own, run `sh terminal/start-fastfetch.sh` in a terminal.
 
-The launcher uses your own Fastfetch config if one exists. Otherwise it reads the shared Regalia config, which displays a snapshot when the terminal opens. For the Regalia layout, set `REGALIA_PLAIN=1` in your environment to use an ASCII skull. Remove the rc line to turn startup off. To change the background, select a different PNG in the terminal app that displays the window.
+The launcher uses your own Fastfetch config if one exists. Otherwise it reads the shared Regalia config, which displays a snapshot when the terminal opens. For the Regalia layout, set `REGALIA_PLAIN=1` in your environment to use an ASCII skull. To change the background, select a different PNG in the terminal app that displays the window.
 
 ## Reviewing an earlier install
 
