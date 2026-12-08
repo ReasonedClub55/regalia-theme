@@ -4,7 +4,7 @@ Windows 11 in the same look as the prompt and the editor: dark apps and shell, a
 focused window, a plum-black title bar on the others, vivid violet toggles and sliders, deep violet
 selection, and Rajdhani installed for your account.
 
-Your **desktop background is never touched**.
+Your **desktop background is left alone** unless you pass `-Wallpaper`.
 
 ## Install
 
@@ -27,10 +27,11 @@ Useful flags:
 |---|---|
 | `-Yes` | Non-interactive (accepts prompts like restarting Explorer) |
 | `-DryRun` | Show every planned change without writing to the registry or disk |
+| `-Wallpaper` | Also set the Regalia skull wallpaper, in the render closest to your screen's shape (16:9, 16:10, 4:3 or 21:9). Your old background is backed up and `-Uninstall` puts it back |
 | `-KeepTransparency` | Leave Windows 11 transparency effects on |
 | `-NoFonts` | Skip installing Rajdhani |
 | `-NoRestartExplorer` | Do not restart `explorer.exe` at the end |
-| `-Uninstall` | Put every recorded registry value back |
+| `-Uninstall` | Put every recorded registry value (and the wallpaper, if you used `-Wallpaper`) back |
 
 The PowerShell prompt, Windows Terminal, VS Code, fastfetch and CLI tools are separate:
 `.\terminal\install.ps1 -PatchWindowsTerminal`.
@@ -52,7 +53,8 @@ All of it is plain Windows settings. Nothing is patched and nothing else is inst
 ```
 desktop/
   install.ps1                installer + -Uninstall restore
-  fonts/                     Rajdhani TTFs (SIL OFL)
+  fonts/                     Rajdhani TTFs (SIL OFL, shared with the Linux desktop)
+  wallpaper/                 regalia-WxH.jpg, used only with -Wallpaper (shared with the Linux desktop)
   windows/
     palette.json             generated registry values read by install.ps1
     Regalia.theme            optional double-click .theme (resets your wallpaper, see below)
@@ -70,6 +72,6 @@ Everything under `desktop/windows/` except this README is **generated** from
 - **Classic Win32 apps stay readable:** only selection, marquee, title text and border colors are
   changed in `Control Panel\Colors`. `Window` and `ButtonFace` are left alone so old apps that
   hard-code dark text never become unreadable.
-- **Ran an earlier version of this script?** If its restore file also holds backups this version no
-  longer uses, `-Uninstall` restores the registry values, tells you, and keeps that file as
+- **Ran an earlier version of this script?** If its restore file also holds Windhawk mod settings,
+  `-Uninstall` restores everything else, tells you, and keeps that file as
   `windows-restore-older.json` instead of deleting it.
