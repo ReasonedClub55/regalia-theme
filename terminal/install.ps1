@@ -11,6 +11,7 @@
     4. installs the "Regalia" Windows Terminal color scheme as a fragment     [Windows]
        -PatchWindowsTerminal also makes it the default + applies the Regalia tab theme
         (needs PowerShell 7 installed; works when this script is started from 5.1 too)
+    5. installs the Regalia VS Code extension if `code` (or codium/cursor) is on PATH (-NoVSCode skips)
 
   The profile hook references THIS checkout, so `git pull` updates every shell at once.
   The Fastfetch snapshot when a tab opens is set up separately: see platforms\windows\README.md.
@@ -27,6 +28,7 @@ param(
     [switch]$NoFont,
     [switch]$NoProfile,
     [switch]$NoEmulators,
+    [switch]$NoVSCode,
     [switch]$PatchWindowsTerminal,
     [switch]$Uninstall
 )
@@ -251,6 +253,20 @@ else {
         } else {
             Skip 'Windows Terminal: re-run with -PatchWindowsTerminal to make Regalia the default, or pick it under Settings > Profiles > Defaults > Appearance'
         }
+    }
+}
+
+# -- 5. VS Code ----------------------------------------------------------------
+Step 'VS Code'
+$vsix = [IO.Path]::Combine((Split-Path -Parent $Dir), 'vscode', 'regalia-theme.vsix')
+$editors = @('code', 'code-insiders', 'codium', 'cursor') | Where-Object { Get-Command $_ -ErrorAction SilentlyContinue }
+if ($NoVSCode) { Skip 'skipped (-NoVSCode)' }
+elseif (-not $editors) { Skip 'VS Code CLI (code) not on PATH: install vscode\regalia-theme.vsix from the Extensions view (... > Install from VSIX)' }
+else {
+    foreach ($ed in $editors) {
+        Invoke-Native $ed @('--install-extension', $vsix, '--force')   # code.cmd may print Node warnings on stderr
+        if ($LASTEXITCODE -eq 0) { Ok "${ed}: Regalia extension installed (Ctrl+K Ctrl+T > Regalia; settings: emulators\vscode-settings.json)" }
+        else { Skip "${ed}: could not install $vsix" }
     }
 }
 

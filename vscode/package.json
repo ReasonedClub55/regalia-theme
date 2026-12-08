@@ -1,0 +1,45 @@
+{
+  "name": "regalia-theme",
+  "displayName": "Regalia",
+  "description": "Violet, cyan and black, with sharp edges. The Regalia design system for VS Code: dark and paper themes.",
+  "version": "0.1.0",
+  "publisher": "reasonedclub55",
+  "license": "MIT",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ReasonedClub55/regalia-theme.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "theme",
+    "dark",
+    "violet",
+    "purple",
+    "cyberpunk",
+    "regalia"
+  ],
+  "galleryBanner": {
+    "color": "#120c14",
+    "theme": "dark"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "label": "Regalia",
+        "uiTheme": "vs-dark",
+        "path": "./themes/regalia.json"
+      },
+      {
+        "label": "Regalia Paper",
+        "uiTheme": "vs",
+        "path": "./themes/regalia-paper.json"
+      }
+    ]
+  }
+}

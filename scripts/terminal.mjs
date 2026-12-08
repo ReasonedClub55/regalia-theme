@@ -272,5 +272,35 @@ ColorPalette=${[...normal, ...bright].join(";")}
 `,
   );
 
+  // VS Code: the colors live in the extension (vscode/). This file is the editor/terminal settings that go with it.
+  write(
+    "emulators/vscode-settings.json",
+    JSON.stringify(
+      {
+        $help: note() + " | Install the Regalia extension (vscode/), then merge these into settings.json (Ctrl+Shift+P > Preferences: Open User Settings (JSON)).",
+        "workbench.colorTheme": "Regalia",
+        "workbench.preferredDarkColorTheme": "Regalia",
+        "workbench.preferredLightColorTheme": "Regalia Paper",
+        "editor.fontFamily": "'JetBrainsMono Nerd Font', 'JetBrains Mono', Consolas, monospace",
+        "editor.fontSize": 14,
+        "editor.lineHeight": 1.6,
+        "editor.fontLigatures": false,
+        "editor.cursorStyle": "block",
+        "editor.cursorBlinking": "solid",
+        "editor.renderLineHighlight": "all",
+        "editor.bracketPairColorization.enabled": true,
+        "editor.guides.bracketPairs": "active",
+        "workbench.tree.indent": 14,
+        "terminal.integrated.fontFamily": "'JetBrainsMono Nerd Font', 'JetBrains Mono', monospace",
+        "terminal.integrated.fontSize": 13,
+        "terminal.integrated.cursorStyle": "block",
+        "terminal.integrated.cursorBlinking": false,
+        "terminal.integrated.minimumContrastRatio": 1,
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+
   return count;
 }
