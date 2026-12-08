@@ -29,6 +29,7 @@ bash terminal/install.sh --starship --shell --tmux
 | `--starship` | the Regalia Starship prompt in Zsh |
 | `--shell` | the [shell hook](#the-shell-hook) in Bash and Zsh: prompt, colors, Windows Terminal tab status |
 | `--tmux` | the tmux theme with the [status bar](#status-bar-host-ip-connection) |
+| `--vscode` | the [Regalia VS Code extension](../vscode/README.md), in `code`, `codium` or `cursor` |
 | `--uninstall` | removes everything the installer added |
 
 Rerunning it replaces its own entries, so it is safe to run again after moving the checkout.
@@ -48,6 +49,7 @@ If Windows PowerShell refuses to run scripts, start it as
 | Font | JetBrainsMono Nerd Font for your user, no admin (asks first) |
 | Profile hook | dot-sources `shell\regalia.ps1` from the PowerShell 7 **and** 5.1 profiles |
 | Windows Terminal | the "Regalia" color scheme as a fragment; `-PatchWindowsTerminal` makes it the default, sets the font and adds the violet tab theme |
+| VS Code | the [Regalia extension](../vscode/README.md), if `code` (or `codium`, `cursor`) is on PATH; `-NoVSCode` skips it |
 
 It backs up each file it changes once (`*.regalia-bak`), asks before downloading (`-Yes` skips the questions)
 and undoes its changes with `-Uninstall`. On **WSL**, the window is a Windows app: run `install.ps1` on Windows
@@ -66,6 +68,7 @@ emulators/
   kitty.conf  alacritty.toml  ghostty/Regalia  Regalia.itermcolors
   Regalia.colorscheme      QTerminal (Kali's default) + Konsole
   xfce4-terminal.theme     xfce4-terminal preset
+  vscode-settings.json     editor + terminal settings to pair with the VS Code extension
 fastfetch/
   regalia.jsonc            system summary with the Regalia skull in braille, 24-bit gradient
   regalia-plain.jsonc      same layout, ASCII-only skull
@@ -133,6 +136,10 @@ font and block cursor, and adds a violet-tab theme. Or paste `emulators/windows-
 **Alacritty**: in `alacritty.toml`: `[general]` → `import = ["/path/to/regalia-theme/terminal/emulators/alacritty.toml"]`.
 
 **Ghostty**: copy `emulators/ghostty/Regalia` to `~/.config/ghostty/themes/`, then `theme = Regalia`.
+
+**VS Code** (and VSCodium, Cursor): the editor theme is an extension in [`../vscode`](../vscode/README.md), **Regalia**
+(dark) and **Regalia Paper** (light). `install.ps1` and `install.sh --vscode` install it for you. Then merge
+`emulators/vscode-settings.json` (JetBrains Mono, block cursor, automatic light/dark switch) into your settings.json.
 
 **iTerm2**: Settings → Profiles → Colors → Color Presets → Import → `emulators/Regalia.itermcolors`. Set the font to JetBrainsMono Nerd Font.
 

@@ -379,4 +379,8 @@ writeFileSync(
 const { buildTerminal } = await import("./terminal.mjs");
 const termFiles = buildTerminal(root, jsTokens);
 
-console.log(`regalia-theme ${pkg.version}: ${tokens.size} tokens -> dist/ (tokens.css, fonts.css, base.css, components.css, regalia.css, tokens.{json,mjs,cjs,d.ts}, tailwind.preset.cjs, tailwind.css, shadcn.css) + terminal/ (${termFiles} files)`);
+// ── 10. VS Code extension themes ────────────────────────────────────────────
+const { buildVSCode } = await import("./vscode.mjs");
+buildVSCode(root, jsTokens, pkg.version);
+
+console.log(`regalia-theme ${pkg.version}: ${tokens.size} tokens -> dist/ (tokens.css, fonts.css, base.css, components.css, regalia.css, tokens.{json,mjs,cjs,d.ts}, tailwind.preset.cjs, tailwind.css, shadcn.css) + terminal/ (${termFiles} files) + vscode/themes`);

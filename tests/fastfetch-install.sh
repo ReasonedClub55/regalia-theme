@@ -77,6 +77,15 @@ tmux -L "$sock" -f "$HOME/.tmux.conf" new-session -d
 [[ $(tmux -L "$sock" show -gv status-right) == *'regalia-status.sh'* ]]
 tmux -L "$sock" kill-server
 
+# --vscode hands the packaged extension to each VS Code command it finds.
+cat > "$tmp/bin/code" <<'FAKE'
+#!/bin/sh
+printf '%s\n' "$*" >> "$HOME/code-calls"
+FAKE
+chmod +x "$tmp/bin/code"
+bash terminal/install.sh --vscode
+[[ $(cat "$HOME/code-calls") == "--install-extension $PWD/vscode/regalia-theme.vsix --force" ]]
+
 bash terminal/install.sh --uninstall
 [[ -L "$HOME/.bashrc" ]]
 for rc in "$HOME/.bashrc" "$HOME/zsh settings/.zshrc"; do

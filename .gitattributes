@@ -3,4 +3,5 @@
 *.woff2 binary
 *.ttf binary
 *.png binary
+*.vsix binary
 *.jpg binary

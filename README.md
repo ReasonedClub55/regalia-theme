@@ -2,6 +2,7 @@
 
 Set up [automatic Fastfetch and static terminal backgrounds on Windows, Kali, or Arch](platforms/README.md).
 The [terminal guide](terminal/README.md) adds the Starship prompt, shell colors, terminal color schemes and a host / IP / VPN status bar.
+The [VS Code extension](vscode/README.md) brings the same colors to the editor.
 
 One design system for every Regalia app, tool, web page and deliverable.
 Plum-black void, violet signal, cyan HUD, notched geometry: lifted from the
