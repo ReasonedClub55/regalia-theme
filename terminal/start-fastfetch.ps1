@@ -14,7 +14,7 @@ foreach ($dir in $dirs) {
         }
     }
 }
-$config = if ($env:REGALIA_PLAIN -eq '1') { 'regalia-plain.jsonc' } else { 'regalia.jsonc' }
+$config = if ($env:REGALIA_PLAIN -eq '1') { 'regalia-plain.jsonc' } elseif ($env:REGALIA_FETCH_LOGO -eq 'blocks') { 'regalia-blocks.jsonc' } else { 'regalia.jsonc' }
 $placement = @()
 if ($Host.UI.RawUI.WindowSize.Width -gt 0 -and $Host.UI.RawUI.WindowSize.Width -lt 110) {
     $placement = @('--logo-position', 'top')

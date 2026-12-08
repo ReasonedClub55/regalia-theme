@@ -75,7 +75,9 @@ emulators/
 fastfetch/
   regalia.jsonc            system summary with the Regalia skull in braille, 24-bit gradient
   regalia-plain.jsonc      same layout, ASCII-only skull
+  regalia-blocks.jsonc     same layout, the skull as solid block art (REGALIA_FETCH_LOGO=blocks)
   regalia-skull.ansi       the logo on its own: cat it (Get-Content in PowerShell)
+  regalia-blocks.ansi      the block-art logo on its own
   vpn-windows.ps1          the Windows VPN line, readable (the configs run it base64-encoded)
 tmux/
   regalia.conf             tmux theme + the same bottom status bar
@@ -124,6 +126,7 @@ Knobs, set before the hook loads (top of `~/.bashrc`/`~/.zshrc`, or `$PROFILE`):
 | Variable | Effect |
 |---|---|
 | `REGALIA_PLAIN=1` | ASCII prompt and fastfetch logo, no Nerd Font needed (servers, old consoles) |
+| `REGALIA_FETCH_LOGO=blocks` | fastfetch shows the skull as solid block art instead of braille dots (`REGALIA_PLAIN=1` still wins) |
 | `REGALIA_NO_PROMPT=1` | keep your current prompt, only apply colors |
 | `REGALIA_NO_LS=1` | (bash/zsh) leave `LS_COLORS` alone |
 | `REGALIA_TITLE=0` | leave the Windows Terminal tab title alone |
@@ -232,6 +235,11 @@ The skull in braille with its magenta → violet → cyan → green gradient, vi
 usage bars that go green → yellow → red, and a **NETWORK** section that matches the status bar: the LAN IP and
 interface, then the VPN tunnel IP in cyan (or `off`). The last two rows show your 16 terminal colors.
 The [setup guides](../platforms/README.md) show it when a terminal opens.
+
+Prefer a solid skull? Set `REGALIA_FETCH_LOGO=blocks` (`$env:REGALIA_FETCH_LOGO = 'blocks'` in PowerShell, or a
+user environment variable on Windows so the startup snapshot sees it too) and fastfetch uses `regalia-blocks.jsonc`:
+the same layout with the skull drawn in block characters, 48 × 23, closest to the artwork. It needs a truecolor
+terminal but no Nerd Font. `cat terminal/fastfetch/regalia-blocks.ansi` shows it on its own.
 
 The VPN line uses `tmux/regalia-status.sh` on Linux and macOS (found through `$REGALIA_TERMINAL`, which the startup
 launcher and the shell hook set) and .NET's network list on Windows: tunnel adapters such as WireGuard, OpenVPN,

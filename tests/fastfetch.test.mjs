@@ -2,7 +2,7 @@
 // Schema validation against fastfetch's json_schema.json was done when these were written; this guards the
 // things a rebuild could break: valid JSON, logo size, gradient colors, ASCII-only plain variant.
 import { readFileSync } from "node:fs";
-import { LOGO_W, LOGO_H } from "../scripts/fastfetch.mjs";
+import { LOGO_W, LOGO_H, BLOCKS_W, BLOCKS_H } from "../scripts/fastfetch.mjs";
 
 let pass = 0, fail = 0;
 const eq = (name, got, want) => {
@@ -48,6 +48,27 @@ const full = load("terminal/fastfetch/regalia.jsonc");
 eq("full: skull drawn in braille", /[\u2801-\u28ff]/.test(full.logo.source), true);
 const ansi = readFileSync("terminal/fastfetch/regalia-skull.ansi", "utf8");
 eq("regalia-skull.ansi matches the logo", ansi, full.logo.source + "\n");
+
+// ── block-art skull: regalia-blocks.jsonc (REGALIA_FETCH_LOGO=blocks) ─────────
+{
+  const b = load("terminal/fastfetch/regalia-blocks.jsonc");
+  const main = load("terminal/fastfetch/regalia.jsonc");
+  const rows = b.logo.source.split("\n");
+  const vis = (r) => [...r.replace(/\x1b\[[0-9;]*m/g, "")].length;
+  eq("blocks: raw logo declares its size", [b.logo.type, b.logo.width, b.logo.height], ["data-raw", BLOCKS_W, BLOCKS_H]);
+  eq("blocks: 48x23 art plus blank row and wordmark", [BLOCKS_W, rows.length], [48, 25]);
+  eq("blocks: art rows all 48 cells", rows.slice(0, -2).every((r) => vis(r) === 48), true);
+  eq("blocks: every art row resets color (no background bleeding into the info)", rows.slice(0, -2).every((r) => !r.includes("\x1b") || r.endsWith("\x1b[0m")), true);
+  eq("blocks: wordmark fits", vis(rows.at(-1)) <= 48 && rows.at(-1).includes("R E G A L I A"), true);
+  eq("blocks: same layout as regalia.jsonc apart from the logo", JSON.stringify({ ...b, logo: 0 }), JSON.stringify({ ...main, logo: 0 }));
+  eq("regalia-blocks.ansi matches the logo", readFileSync("terminal/fastfetch/regalia-blocks.ansi", "utf8"), b.logo.source + "\n");
+  const sh = readFileSync("terminal/start-fastfetch.sh", "utf8");
+  eq("start-fastfetch.sh: REGALIA_FETCH_LOGO=blocks picks it, REGALIA_PLAIN still wins", /REGALIA_FETCH_LOGO:-\}" = blocks \] && config=regalia-blocks\.jsonc\n\[ "\$\{REGALIA_PLAIN/.test(sh), true);
+  const ps = readFileSync("terminal/start-fastfetch.ps1", "utf8");
+  eq("start-fastfetch.ps1: plain first, then blocks", /REGALIA_PLAIN -eq '1'\) \{ 'regalia-plain\.jsonc' \} elseif \(\$env:REGALIA_FETCH_LOGO -eq 'blocks'\) \{ 'regalia-blocks\.jsonc' \}/.test(ps), true);
+  for (const f of ["terminal/shell/regalia.sh", "terminal/shell/regalia.ps1"])
+    eq(`${f}: fastfetch function knows the blocks logo`, readFileSync(f, "utf8").includes("regalia-blocks.jsonc"), true);
+}
 
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

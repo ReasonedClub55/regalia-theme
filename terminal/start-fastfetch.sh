@@ -12,6 +12,7 @@ terminal_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
 # The VPN line in the Regalia layout finds tmux/regalia-status.sh through this.
 export REGALIA_TERMINAL="$terminal_dir"
 config=regalia.jsonc
+[ "${REGALIA_FETCH_LOGO:-}" = blocks ] && config=regalia-blocks.jsonc
 [ "${REGALIA_PLAIN:-0}" = 1 ] && config=regalia-plain.jsonc
 width=$(tput cols 2>/dev/null) || width=0
 if [ "$width" -gt 0 ] && [ "$width" -lt 110 ]; then
