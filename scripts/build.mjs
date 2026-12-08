@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildFastfetch } from "./fastfetch.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const src = JSON.parse(readFileSync(join(root, "tokens/regalia.tokens.json"), "utf8"));
@@ -371,5 +372,13 @@ writeFileSync(
   join(dist, "regalia.css"),
   BANNER + fontsCss.replace(BANNER, "") + "\n" + tokensCss.replace(BANNER, "") + "\n" + base + "\n" + components,
 );
+
+const fastfetchDir = join(root, "terminal", "fastfetch");
+mkdirSync(fastfetchDir, { recursive: true });
+const palette = { ...jsTokens.color.brand, ...jsTokens.color.surface, ...jsTokens.color.ink };
+for (const [name, plain] of [["regalia", false], ["regalia-plain", true]]) {
+  const config = buildFastfetch(palette, hexToChannels, plain);
+  writeFileSync(join(fastfetchDir, name + ".jsonc"), JSON.stringify(config, null, 2) + "\n");
+}
 
 console.log(`regalia-theme ${pkg.version}: ${tokens.size} tokens -> dist/ (tokens.css, fonts.css, base.css, components.css, regalia.css, tokens.{json,mjs,cjs,d.ts}, tailwind.preset.cjs, tailwind.css, shadcn.css)`);
