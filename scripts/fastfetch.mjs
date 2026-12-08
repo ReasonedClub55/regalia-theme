@@ -9,6 +9,23 @@ const ART = JSON.parse(readFileSync(new URL("../art/regalia-braille.json", impor
 export const LOGO_W = ART.rows[0].length; // cells per logo row
 export const LOGO_H = ART.rows.length + 2; // skull rows, a blank row, the wordmark
 
+// Alternate logo: the same skull as solid block art (art/regalia-blocks.ansi, 24-bit color, made with chafa).
+// Pick it with REGALIA_FETCH_LOGO=blocks; the shell hooks and start-fastfetch then load regalia-blocks.jsonc.
+const BLOCKS = readFileSync(new URL("../art/regalia-blocks.ansi", import.meta.url), "utf8").replace(/\n+$/, "").split("\n");
+const visible = (s) => [...s.replace(/\x1b\[[0-9;]*m/g, "")].length;
+export const BLOCKS_W = Math.max(...BLOCKS.map(visible));
+export const BLOCKS_H = BLOCKS.length + 2;
+
+function wordmark(width, sgr) {
+  const E = (code) => `\x1b[${code}m`;
+  const word = "/// R E G A L I A", pad = " ".repeat(Math.floor((width - word.length) / 2));
+  return pad + E(sgr("cyan", true)) + "///" + E(0) + E(sgr("dim")) + word.slice(3) + E(0);
+}
+
+export function blockRows(sgr) {
+  return [...BLOCKS, "", wordmark(BLOCKS_W, sgr)];
+}
+
 // ASCII stand-in for one 2x4 braille cell (plain variant): pick by how many dots and where they sit
 function asciiCell(v) {
   const n = v.toString(2).replace(/0/g, "").length;
@@ -34,15 +51,14 @@ export function skullRows(plain, sgr) {
     });
     return out + E(0);
   });
-  const word = "/// R E G A L I A", pad = " ".repeat(Math.floor((LOGO_W - word.length) / 2));
   rows.push("");
-  rows.push(pad + E(sgr("cyan", true)) + "///" + E(0) + E(sgr("dim")) + word.slice(3) + E(0));
+  rows.push(wordmark(LOGO_W, sgr));
   return rows;
 }
 
 export function vpnWindowsScript(P, rgb) { return buildFastfetch(P, rgb, false, true); }
 
-export function buildFastfetch(P, rgb, plain, scriptOnly) {
+export function buildFastfetch(P, rgb, plain, scriptOnly, logo = "braille") {
   const sgr = (name, bold) => (bold ? "1;" : "") + "38;2;" + rgb(P[name]).join(";");
   const esc = (name, bold) => `\\033[${sgr(name, bold)}m`; // for printf in sh
   const fmt = (name, bold) => `{#${sgr(name, bold)}}`;     // fastfetch format color
@@ -85,9 +101,9 @@ export function buildFastfetch(P, rgb, plain, scriptOnly) {
     $schema: "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
     logo: {
       type: "data-raw",
-      source: skullRows(plain, sgr).join("\n"),
-      width: LOGO_W,
-      height: LOGO_H,
+      source: (logo === "blocks" ? blockRows(sgr) : skullRows(plain, sgr)).join("\n"),
+      width: logo === "blocks" ? BLOCKS_W : LOGO_W,
+      height: logo === "blocks" ? BLOCKS_H : LOGO_H,
       padding: { top: 1, left: 1, right: 3 },
     },
     display: {
@@ -141,11 +157,12 @@ export function buildFastfetch(P, rgb, plain, scriptOnly) {
   };
 }
 
-export function fastfetchFile(obj, banner, plain) {
+export function fastfetchFile(obj, banner, plain, file = plain ? "regalia-plain.jsonc" : "regalia.jsonc") {
+  const variant = plain ? ", ASCII variant: no Nerd Font needed" : file.includes("blocks") ? ", block-art skull (REGALIA_FETCH_LOGO=blocks)" : "";
   const head = [
     `// ${banner}`,
-    `// Regalia for fastfetch 2.48+ (Windows, Linux, macOS)${plain ? ", ASCII variant: no Nerd Font needed" : ""}.`,
-    "//   fastfetch -c /path/to/regalia-theme/terminal/fastfetch/" + (plain ? "regalia-plain.jsonc" : "regalia.jsonc"),
+    `// Regalia for fastfetch 2.48+ (Windows, Linux, macOS)${variant}.`,
+    "//   fastfetch -c /path/to/regalia-theme/terminal/fastfetch/" + file,
     "// The Regalia shell hooks do this for you when you have no fastfetch config of your own.",
     "",
   ].join("\n");

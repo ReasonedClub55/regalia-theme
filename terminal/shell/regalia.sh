@@ -6,6 +6,7 @@
 #
 # Knobs (set BEFORE sourcing):
 #   REGALIA_PLAIN=1        ASCII prompt, no Nerd Font needed
+#   REGALIA_FETCH_LOGO=blocks  fastfetch shows the block-art skull instead of the braille one
 #   REGALIA_NO_PROMPT=1    leave your prompt alone, only apply colors
 #   REGALIA_NO_LS=1        don't touch LS_COLORS / LSCOLORS
 #   REGALIA_TITLE=0        Windows Terminal (WSL): don't put the status in the tab title
@@ -154,6 +155,8 @@ if command -v fastfetch >/dev/null 2>&1; then
       unset _rg_ff_cols
       if [ "${REGALIA_PLAIN:-0}" = "1" ]; then
         command fastfetch -c "$REGALIA_TERMINAL/fastfetch/regalia-plain.jsonc" "$@"
+      elif [ "${REGALIA_FETCH_LOGO:-}" = "blocks" ]; then
+        command fastfetch -c "$REGALIA_TERMINAL/fastfetch/regalia-blocks.jsonc" "$@"
       else
         command fastfetch -c "$REGALIA_TERMINAL/fastfetch/regalia.jsonc" "$@"
       fi

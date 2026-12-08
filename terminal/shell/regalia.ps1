@@ -6,6 +6,7 @@
 #
 # Knobs (set BEFORE dot-sourcing):
 #   $env:REGALIA_PLAIN = '1'       ASCII prompt, no Nerd Font needed
+#   $env:REGALIA_FETCH_LOGO = 'blocks'  fastfetch shows the block-art skull instead of the braille one
 #   $env:REGALIA_NO_PROMPT = '1'   leave your prompt alone, only apply colors
 #   $env:REGALIA_TITLE = '0'       Windows Terminal: don't put the status in the tab title
 #
@@ -134,7 +135,7 @@ if (Get-Command fastfetch -CommandType Application -ErrorAction SilentlyContinue
     if (-not ($rgFfOwn | Where-Object { Test-Path $_ })) {
         function global:fastfetch {
             $exe = (Get-Command fastfetch -CommandType Application | Select-Object -First 1).Source
-            $cfg = if ($env:REGALIA_PLAIN -eq '1') { 'regalia-plain.jsonc' } else { 'regalia.jsonc' }
+            $cfg = if ($env:REGALIA_PLAIN -eq '1') { 'regalia-plain.jsonc' } elseif ($env:REGALIA_FETCH_LOGO -eq 'blocks') { 'regalia-blocks.jsonc' } else { 'regalia.jsonc' }
             # the skull logo needs ~110 columns beside the info: in a narrower window it goes on top
             $top = @(); try { if ($Host.UI.RawUI.WindowSize.Width -lt 110) { $top = @('--logo-position', 'top') } } catch { }
             & $exe -c ([IO.Path]::Combine($env:REGALIA_TERMINAL, 'fastfetch', $cfg)) @top @args

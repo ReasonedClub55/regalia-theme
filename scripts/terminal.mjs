@@ -2,7 +2,7 @@
 // Called by scripts/build.mjs. Zero dependencies.
 import { readFileSync, writeFileSync, mkdirSync, chmodSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { buildFastfetch, fastfetchFile, skullRows, vpnWindowsScript } from "./fastfetch.mjs";
+import { blockRows, buildFastfetch, fastfetchFile, skullRows, vpnWindowsScript } from "./fastfetch.mjs";
 import { xterm256 } from "./clitools.mjs";
 
 export function buildTerminal(root, tokens) {
@@ -65,11 +65,13 @@ export function buildTerminal(root, tokens) {
   write("emulators/windows-terminal-hud.hlsl", render("windows-terminal-hud.hlsl", "//"));
   write("fastfetch/regalia.jsonc", fastfetchFile(buildFastfetch(P, rgb, false), note(), false));
   write("fastfetch/regalia-plain.jsonc", fastfetchFile(buildFastfetch(P, rgb, true), note(), true));
+  write("fastfetch/regalia-blocks.jsonc", fastfetchFile(buildFastfetch(P, rgb, false, false, "blocks"), note(), false, "regalia-blocks.jsonc"));
   // the logo on its own, for cat / type / Get-Content (24-bit color, braille)
   const sgr = (name, bold) => (bold ? "1;" : "") + "38;2;" + rgb(P[name]).join(";");
   // what the Windows VPN line runs (the configs carry it base64-encoded); run it yourself to check it
   write("fastfetch/vpn-windows.ps1", "# " + note() + "\n# The VPN line of regalia.jsonc on Windows, decoded. fastfetch runs it via -EncodedCommand.\n" + vpnWindowsScript(P, rgb));
   write("fastfetch/regalia-skull.ansi", skullRows(false, sgr).join("\n") + "\n");
+  write("fastfetch/regalia-blocks.ansi", blockRows(sgr).join("\n") + "\n");
   write("tmux/regalia-status.sh", render("tmux-status.sh"), 0o755);
 
   // ── 16-color schemes ──────────────────────────────────────────────────────
