@@ -1,0 +1,189 @@
+{
+  "manifest_version": 3,
+  "name": "Regalia",
+  "version": "0.1.0",
+  "description": "Plum-black void, violet signal, cyan HUD, pixel & braille skull cockpit New Tab Page. The Regalia design system for Chrome, Brave, and Edge.",
+  "author": "ReasonedClub55",
+  "homepage_url": "https://github.com/ReasonedClub55/regalia-theme",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "theme": {
+    "images": {
+      "theme_frame": "images/theme_frame.png",
+      "theme_frame_inactive": "images/theme_frame_inactive.png",
+      "theme_frame_incognito": "images/theme_frame_incognito.png",
+      "theme_frame_incognito_inactive": "images/theme_frame_incognito_inactive.png",
+      "theme_frame_overlay": "images/theme_frame_overlay.png",
+      "theme_frame_overlay_inactive": "images/theme_frame_overlay_inactive.png",
+      "theme_toolbar": "images/theme_toolbar.png",
+      "theme_tab_background": "images/theme_tab_background.png",
+      "theme_tab_background_inactive": "images/theme_tab_background_inactive.png",
+      "theme_tab_background_incognito": "images/theme_tab_background_incognito.png",
+      "theme_tab_background_incognito_inactive": "images/theme_tab_background_incognito_inactive.png",
+      "theme_ntp_background": "images/theme_ntp_background.png",
+      "theme_ntp_attribution": "images/theme_ntp_attribution.png"
+    },
+    "colors": {
+      "frame": [
+        10,
+        10,
+        10
+      ],
+      "frame_inactive": [
+        18,
+        12,
+        20
+      ],
+      "frame_incognito": [
+        18,
+        12,
+        20
+      ],
+      "frame_incognito_inactive": [
+        10,
+        10,
+        10
+      ],
+      "toolbar": [
+        27,
+        17,
+        31
+      ],
+      "toolbar_text": [
+        245,
+        245,
+        245
+      ],
+      "toolbar_button_icon": [
+        217,
+        217,
+        217
+      ],
+      "tab_text": [
+        255,
+        255,
+        255
+      ],
+      "tab_background_text": [
+        189,
+        189,
+        189
+      ],
+      "tab_background_text_inactive": [
+        136,
+        136,
+        136
+      ],
+      "tab_background_text_incognito": [
+        189,
+        189,
+        189
+      ],
+      "tab_background_text_incognito_inactive": [
+        136,
+        136,
+        136
+      ],
+      "background_tab": [
+        18,
+        12,
+        20
+      ],
+      "background_tab_inactive": [
+        10,
+        10,
+        10
+      ],
+      "background_tab_incognito": [
+        18,
+        12,
+        20
+      ],
+      "background_tab_incognito_inactive": [
+        10,
+        10,
+        10
+      ],
+      "bookmark_text": [
+        217,
+        217,
+        217
+      ],
+      "button_background": [
+        35,
+        22,
+        40
+      ],
+      "omnibox_background": [
+        18,
+        12,
+        20
+      ],
+      "omnibox_text": [
+        245,
+        245,
+        245
+      ],
+      "ntp_background": [
+        18,
+        12,
+        20
+      ],
+      "ntp_header": [
+        35,
+        22,
+        40
+      ],
+      "ntp_text": [
+        245,
+        245,
+        245
+      ],
+      "ntp_link": [
+        0,
+        240,
+        255
+      ]
+    },
+    "tints": {
+      "buttons": [
+        -1,
+        -1,
+        -1
+      ],
+      "frame": [
+        -1,
+        -1,
+        -1
+      ],
+      "frame_inactive": [
+        -1,
+        -1,
+        -1
+      ],
+      "frame_incognito": [
+        -1,
+        -1,
+        -1
+      ],
+      "frame_incognito_inactive": [
+        -1,
+        -1,
+        -1
+      ],
+      "background_tab": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    "properties": {
+      "ntp_background_alignment": "center",
+      "ntp_background_repeat": "no-repeat",
+      "ntp_logo_alternate": 1
+    }
+  }
+}

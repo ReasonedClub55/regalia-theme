@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Regalia crown: three points, cyan jewels, notched corners, HUD L-brackets -->
+  <path d="M0 0 H224 L256 32 V256 H32 L0 224 Z" fill="#120c14"/>
+  <path d="M8 8 H220 L248 36 V248 H36 L8 220 Z" fill="none" stroke="#c800ff" stroke-opacity="0.55" stroke-width="3"/>
+  <path d="M8 52 V8 H52" fill="none" stroke="#00f0ff" stroke-width="5"/>
+  <path d="M248 204 V248 H204" fill="none" stroke="#00f0ff" stroke-width="5"/>
+  <path d="M48 84 L48 168 L208 168 L208 84 L164 140 L128 84 L92 140 Z" fill="#c800ff"/>
+  <rect x="48" y="176" width="160" height="12" fill="#aa00d9"/>
+  <rect x="42" y="62" width="12" height="12" fill="#00f0ff"/>
+  <rect x="122" y="62" width="12" height="12" fill="#00f0ff"/>
+  <rect x="202" y="62" width="12" height="12" fill="#00f0ff"/>
+  <path d="M48 208 H58 L50 222 H40 Z M64 208 H74 L66 222 H56 Z M80 208 H90 L82 222 H72 Z" fill="#00f0ff"/>
+</svg>
