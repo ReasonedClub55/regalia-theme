@@ -34,10 +34,30 @@ bash -c '. ~/.bashrc'
 zsh -c '. "$ZDOTDIR/.zshrc"'
 [[ $(wc -l < "$HOME/calls") == 2 ]]
 
+# Exercise an upgrade from the Fastfetch-only install. Kali sets PROMPT in .zshrc.
+printf '%s\n' 'PROMPT="Kali shell>"' >> "$HOME/zsh settings/.zshrc"
+mkdir -p "$HOME/.local/bin"
+cat > "$HOME/.local/bin/starship" <<'FAKE'
+#!/bin/sh
+[ "$1 $2" = 'init zsh' ] || exit 1
+echo 'PROMPT="Regalia shell>"'
+FAKE
+chmod +x "$HOME/.local/bin/starship"
+# Prefer the test double even on hosts with a system Starship installation.
+ln -s "$HOME/.local/bin/starship" "$tmp/bin/starship"
+bash terminal/install.sh --starship
+bash terminal/install.sh --starship
+[[ $(grep -c ' # regalia-starship-prompt$' "$HOME/zsh settings/.zshrc") == 1 ]]
+cat > "$tmp/check-prompt.zsh" <<'CHECK'
+[[ $PROMPT == 'Regalia shell>' && $STARSHIP_CONFIG == "$PWD/terminal/starship.toml" ]]
+CHECK
+script -qec "zsh -ic '. $tmp/check-prompt.zsh'" /dev/null </dev/null >/dev/null
+[[ $(wc -l < "$HOME/calls") == 3 ]]
+
 bash terminal/install.sh --uninstall
 [[ -L "$HOME/.bashrc" ]]
 for rc in "$HOME/.bashrc" "$HOME/zsh settings/.zshrc"; do
   grep -Fxq '# personal settings' "$rc"
-  if grep -Fq 'regalia-fastfetch-startup' "$rc"; then exit 1; fi
+  if grep -Eq 'regalia-fastfetch-startup|regalia-starship-prompt' "$rc"; then exit 1; fi
 done
 echo 'Fastfetch installer checks passed.'

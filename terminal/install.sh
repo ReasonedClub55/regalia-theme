@@ -4,17 +4,29 @@ set -euo pipefail
 
 case "${1:-}" in
   '') action=install ;;
+  --starship) action=starship ;;
   --uninstall) action=uninstall ;;
-  *) echo 'Usage: bash terminal/install.sh [--uninstall]' >&2; exit 2 ;;
+  *) echo 'Usage: bash terminal/install.sh [--starship | --uninstall]' >&2; exit 2 ;;
 esac
 if [[ -n ${SUDO_USER:-} && $SUDO_USER != "$(id -un)" ]]; then
   echo 'Run this installer as your normal user so it configures your shell.' >&2
   exit 1
 fi
-if [[ $action == install ]] && ! command -v fastfetch >/dev/null; then
+if [[ $action != uninstall ]] && ! command -v fastfetch >/dev/null; then
   echo 'Fastfetch is missing. On Kali run: sudo apt install fastfetch' >&2
   echo 'On Arch use: sudo pacman -Syu fastfetch. Then rerun this installer.' >&2
   exit 1
+fi
+
+if [[ $action == starship ]]; then
+  if ! command -v zsh >/dev/null; then
+    echo 'The --starship option configures Zsh. Install Zsh first.' >&2
+    exit 1
+  fi
+  if ! command -v starship >/dev/null && [[ ! -x $HOME/.local/bin/starship ]]; then
+    echo 'Starship is missing. Install it from https://starship.rs/guide/ and rerun with --starship.' >&2
+    exit 1
+  fi
 fi
 
 terminal_dir=$(cd -- "$(dirname -- "$0")" && pwd -P)
@@ -34,7 +46,7 @@ elif [[ -f $zsh_dir/.zshrc ]]; then
 fi
 
 for rc in "${rc_files[@]}"; do
-  if [[ -f $rc ]] && grep -Fqx -- "$entry" "$rc" && [[ $action == install ]]; then
+  if [[ -f $rc ]] && grep -Fqx -- "$entry" "$rc" && [[ $action != uninstall ]]; then
     printf 'Already enabled in %s\n' "$rc"
     continue
   fi
@@ -53,8 +65,21 @@ for rc in "${rc_files[@]}"; do
   printf '\n%s\n' "$entry" >> "$rc"
   printf 'Enabled in %s\n' "$rc"
 done
-if [[ $action == install ]]; then
+# Source the prompt hook in Zsh itself after Kali has assigned its default PROMPT.
+zsh_rc="$zsh_dir/.zshrc"
+if [[ $action == starship || $action == uninstall ]]; then
+  if [[ -f $zsh_rc ]] && grep -q ' # regalia-starship-prompt$' "$zsh_rc"; then
+    sed --follow-symlinks -i '/ # regalia-starship-prompt$/d' "$zsh_rc"
+  fi
+  if [[ $action == starship ]]; then
+    printf -v hook '%q' "$terminal_dir/init-starship.zsh"
+    printf '[ -r %s ] && . %s # regalia-starship-prompt\n' "$hook" "$hook" >> "$zsh_rc"
+    printf 'Enabled the Regalia Starship prompt in %s\n' "$zsh_rc"
+  fi
+fi
+
+if [[ $action != uninstall ]]; then
   echo 'Open a new Bash or Zsh terminal tab to see Fastfetch.'
 else
-  echo 'Removed installer-managed Fastfetch startup entries.'
+  echo 'Removed installer-managed Fastfetch and Starship entries.'
 fi
