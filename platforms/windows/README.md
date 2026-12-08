@@ -23,3 +23,13 @@ Run the terminal installer once from PowerShell. It asks before installing Stars
 The hook gives PowerShell the Regalia prompt, command-line syntax colors and file colors, and shows `folder // host LAN-IP // VPN` in the tab title. Use `-Uninstall` to remove it. The [terminal guide](../../terminal/README.md) has the details.
 
 For a WSL tab, leave its launch command in place and use the [Linux shell startup instructions](../README.md) inside the distro. To undo the PowerShell setup, restore the original command line. You can clear the background image in **Appearance**. These steps apply to the terminal profile and use the standard Windows taskbar.
+
+## Desktop colors
+
+To match the rest of Windows, run the desktop installer from PowerShell. It turns on dark mode, gives the focused window a violet border, sets a Regalia accent palette and selection color, and installs Rajdhani for your account. It never changes your wallpaper and needs no admin rights. Use `-DryRun` to see every change first and `-Uninstall` to put everything back.
+
+```powershell
+& "C:\Themes\regalia-theme\desktop\install.ps1"
+```
+
+The [Windows desktop guide](../../desktop/windows/README.md) has the details.
