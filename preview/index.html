@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regalia Theme · Showcase</title>
+<link rel="stylesheet" href="../dist/regalia.css">
+<style>
+  body { padding: 48px 32px 96px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .swatch { border: 1px solid var(--rg-border); background: var(--rg-bg-alt); }
+  .swatch .chip { height: 56px; border-bottom: 1px solid var(--rg-border); }
+  .swatch .meta { padding: 8px 10px; font-family: var(--rg-font-mono); font-size: 11px; line-height: 1.5; color: var(--rg-fg-dim); }
+  .swatch .meta b { display: block; color: var(--rg-fg); font-size: 12px; }
+  section { margin-top: 56px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } }
+  .type-specimen { font-size: 64px; line-height: 1; font-weight: 700; letter-spacing: var(--rg-tracking-tight); text-transform: uppercase; color: var(--rg-fg-strong); }
+  #callouts .rg-callout { margin: 0; }
+  #callouts { margin-top: 14px; }
+  .paper-demo { padding: 32px; margin-top: 16px; background: var(--rg-bg); color: var(--rg-fg); border: 1px solid var(--rg-border); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="bar">
+    <span class="rg-hud rg-hud--signal">regalia-theme / v0.1.0 / showcase_</span>
+    <button class="rg-btn rg-btn--sm" id="mode">Toggle paper mode</button>
+  </div>
+  <h1 class="rg-title">Regalia Design System</h1>
+  <p style="max-width: 640px; color: var(--rg-fg-muted); font-size: 1.15rem;">One theme for every app, tool and deliverable. Extracted from the Regalia vault: plum-black void, violet signal, cyan HUD, notched geometry.</p>
+
+  <!-- ── COLOR ───────────────────────────────────────────── -->
+  <section>
+    <div class="rg-hud rg-slashes" style="margin-bottom: 14px;">Signal palette</div>
+    <div class="grid" id="brand"></div>
+    <div class="rg-hud rg-slashes" style="margin: 28px 0 14px;">Surfaces + ink</div>
+    <div class="grid" id="surface"></div>
+  </section>
+
+  <!-- ── TYPE ────────────────────────────────────────────── -->
+  <section>
+    <div class="rg-hud rg-slashes" style="margin-bottom: 14px;">Type</div>
+    <div class="cols">
+      <div class="rg-panel rg-panel--rail">
+        <div class="type-specimen">Rajdhani</div>
+        <p class="rg-hud" style="margin: 12px 0 0;">UI + Text · 400 500 600 700 · SIL OFL</p>
+        <p style="font-size: 1.2rem; margin-bottom: 0;">The quick brown fox jumps over the lazy dog. 0123456789</p>
+      </div>
+      <div class="rg-panel rg-panel--signal">
+        <div class="type-specimen" style="font-family: var(--rg-font-mono); font-size: 44px; letter-spacing: 0;">JetBrains</div>
+        <p class="rg-hud" style="margin: 12px 0 0;">Mono · code, tables, HUD labels · SIL OFL</p>
+        <p style="font-family: var(--rg-font-mono); margin-bottom: 0;">const signal = 0xC800FF; // =&gt; !== ===</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CONTROLS ────────────────────────────────────────── -->
+  <section>
+    <div class="rg-hud rg-slashes" style="margin-bottom: 14px;">Controls</div>
+    <div class="row">
+      <button class="rg-btn rg-btn--primary">Deploy</button>
+      <button class="rg-btn">Ghost</button>
+      <button class="rg-btn rg-btn--signal">Signal</button>
+      <button class="rg-btn rg-btn--danger">Purge</button>
+      <button class="rg-btn rg-btn--sm">Small</button>
+      <button class="rg-btn" disabled>Disabled</button>
+    </div>
+    <div class="cols" style="margin-top: 24px;">
+      <div>
+        <label class="rg-field-label" for="t">Target host</label>
+        <input id="t" class="rg-input" placeholder="10.0.0.1">
+      </div>
+      <div>
+        <label class="rg-field-label" for="s">Engagement</label>
+        <select id="s" class="rg-select"><option>External pentest</option><option>Internal</option></select>
+      </div>
+    </div>
+    <div class="row" style="margin-top: 24px;">
+      <span class="rg-tag">#violet</span>
+      <span class="rg-tag rg-tag--signal">#signal</span>
+      <span class="rg-tag rg-tag--success">#done</span>
+      <span class="rg-tag rg-tag--warning">#in-progress</span>
+      <span class="rg-tag rg-tag--failure">#blocked</span>
+      <span class="rg-tag rg-tag--danger">#critical</span>
+      <span class="rg-tag rg-tag--muted">#archived</span>
+      <label style="display: inline-flex; gap: 8px; align-items: center;"><input type="checkbox" class="rg-check" checked> Armed</label>
+      <span>Press <kbd class="rg-kbd">Ctrl</kbd> + <kbd class="rg-kbd">K</kbd></span>
+    </div>
+  </section>
+
+  <!-- ── CALLOUTS ────────────────────────────────────────── -->
+  <section>
+    <div class="rg-hud rg-slashes" style="margin-bottom: 4px;">Callouts</div>
+    <div class="cols" id="callouts"></div>
+  </section>
+
+  <!-- ── PROSE ───────────────────────────────────────────── -->
+  <section>
+    <div class="rg-hud rg-slashes" style="margin-bottom: 14px;">Prose (rendered markdown, zero classes inside)</div>
+    <article class="rg-prose">
+      <h1>Heading one</h1>
+      <p>Body copy for readability: line height, measure, rhythm. You can combine <strong>bold</strong>, <em>italic</em>, <del>strikethrough</del>, <mark>highlighted</mark> and <code>inline code</code>, with an <a href="#">internal link</a> in the same sentence.</p>
+      <h2>Heading two</h2>
+      <h3>Heading three: cerulean</h3>
+      <h4>Heading four: cyan</h4>
+      <h5>Heading five</h5>
+      <ul>
+        <li>Diamond bullets in violet</li>
+        <li>Nested lists stay sharp
+          <ul><li>Level two</li></ul>
+        </li>
+      </ul>
+      <ol><li>Mono cyan numerals</li><li>Second item</li></ol>
+      <ul class="rg-tasks">
+        <li data-task=" ">Open task</li>
+        <li data-task="x">Done</li>
+        <li data-task="/">In progress</li>
+        <li data-task="-">Cancelled</li>
+        <li data-task="?">Needs review</li>
+        <li data-task="#">Access granted: root</li>
+      </ul>
+      <blockquote><p>A blockquote with a hard violet rail and faint glass behind it.</p></blockquote>
+      <pre data-label="ts" class="rg-code"><code><span class="token keyword">interface</span> <span class="token class-name">ThemeConfig</span> <span class="token punctuation">{</span>
+  <span class="token property">name</span><span class="token operator">:</span> <span class="token keyword">string</span><span class="token punctuation">;</span>
+  <span class="token property">accent</span><span class="token operator">:</span> <span class="token string">"#c800ff"</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment">// apply the signal</span>
+<span class="token keyword">export function</span> <span class="token function">applyTheme</span><span class="token punctuation">(</span><span class="token parameter">cfg</span><span class="token operator">:</span> <span class="token class-name">ThemeConfig</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">return</span> cfg<span class="token punctuation">.</span>accent <span class="token operator">??</span> <span class="token number">0xc800ff</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span></code></pre>
+      <table>
+        <thead><tr><th>Feature</th><th>Status</th><th>Coverage</th></tr></thead>
+        <tbody>
+          <tr><td>Tokens</td><td>done</td><td>100%</td></tr>
+          <tr><td>Tailwind preset</td><td>active</td><td>95%</td></tr>
+          <tr><td>Components</td><td>testing</td><td>80%</td></tr>
+        </tbody>
+      </table>
+      <hr>
+      <p>End of transmission.</p>
+    </article>
+  </section>
+
+  <!-- ── PAPER ───────────────────────────────────────────── -->
+  <section>
+    <div class="rg-hud rg-slashes" style="margin-bottom: 4px;">Paper mode (print / PDF deliverables)</div>
+    <div class="paper-demo rg-paper">
+      <h2 class="rg-title" style="font-size: 2.2rem;">Engagement Report</h2>
+      <div class="rg-prose">
+        <h2>Findings</h2>
+        <p>Same components, ink-on-white. Add <code>data-rg-theme="paper"</code> to any element, or <code>data-rg-print="paper"</code> on <code>&lt;html&gt;</code> to switch only when printing.</p>
+        <div class="rg-callout" data-type="warning"><div class="rg-callout-title"><span class="rg-callout-icon"></span>Warning</div><div class="rg-callout-body">Hazard stripes survive on paper.</div></div>
+        <div class="rg-callout" data-type="tip"><div class="rg-callout-title"><span class="rg-callout-icon"></span>Tip</div><div class="rg-callout-body">Violet slabs become lavender.</div></div>
+        <pre class="rg-code"><code><span class="token keyword">const</span> risk <span class="token operator">=</span> <span class="token string">"high"</span><span class="token punctuation">;</span></code></pre>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+  import { tokens } from "../dist/tokens.mjs";
+  const sw = (name, value, varName) =>
+    `<div class="swatch"><div class="chip" style="background:var(${varName})"></div><div class="meta"><b>${name}</b>${value}<br>${varName}</div></div>`;
+  document.getElementById("brand").innerHTML = Object.entries(tokens.color.brand)
+    .map(([k, v]) => sw(k, v, `--rg-${k}`)).join("");
+  document.getElementById("surface").innerHTML =
+    Object.entries(tokens.color.surface).map(([k, v]) => sw(k, v, `--rg-surface-${k}`)).join("") +
+    Object.entries(tokens.color.ink).map(([k, v]) => sw(k, v, `--rg-ink-${k}`)).join("");
+
+  const types = [
+    ["note", "General remarks or side notes."],
+    ["info", "Neutral informational context."],
+    ["abstract", "Summarizes key takeaways."],
+    ["todo", "Open items waiting on you."],
+    ["tip", "Useful advice. Solid violet slab, black ink."],
+    ["success", "Goal achieved, signal green."],
+    ["question", "Open questions or troubleshooting."],
+    ["warning", "Potential pitfalls. Hazard stripes."],
+    ["failure", "Something went wrong or is missing."],
+    ["danger", "Critical. Requires immediate attention."],
+    ["bug", "Unexpected behavior under investigation."],
+    ["example", "Demonstrates a concept in practice."],
+  ];
+  document.getElementById("callouts").innerHTML = types.map(([t, body]) =>
+    `<div class="rg-callout" data-type="${t}"><div class="rg-callout-title"><span class="rg-callout-icon"></span>${t}</div><div class="rg-callout-body">${body}</div></div>`).join("");
+
+  document.getElementById("mode").addEventListener("click", () => {
+    const html = document.documentElement;
+    html.dataset.rgTheme = html.dataset.rgTheme === "paper" ? "" : "paper";
+  });
+</script>
+</body>
+</html>
