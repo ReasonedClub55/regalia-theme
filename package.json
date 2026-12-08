@@ -1,0 +1,55 @@
+{
+  "name": "regalia-theme",
+  "version": "0.1.0",
+  "description": "Regalia design system: one theme for every app, tool and deliverable. Tokens, CSS, Tailwind preset, JS.",
+  "license": "MIT",
+  "author": "Noah Lambe",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ReasonedClub55/regalia-theme.git"
+  },
+  "type": "module",
+  "main": "./dist/tokens.cjs",
+  "module": "./dist/tokens.mjs",
+  "types": "./dist/tokens.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/tokens.d.ts",
+      "import": "./dist/tokens.mjs",
+      "require": "./dist/tokens.cjs"
+    },
+    "./css": "./dist/regalia.css",
+    "./regalia.css": "./dist/regalia.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./fonts.css": "./dist/fonts.css",
+    "./base.css": "./dist/base.css",
+    "./components.css": "./dist/components.css",
+    "./shadcn.css": "./dist/shadcn.css",
+    "./tailwind": "./dist/tailwind.preset.cjs",
+    "./tailwind.css": "./dist/tailwind.css",
+    "./tokens.json": "./dist/tokens.json",
+    "./source.json": "./tokens/regalia.tokens.json",
+    "./fonts/*": "./fonts/*"
+  },
+  "files": [
+    "dist",
+    "fonts",
+    "tokens",
+    "NOTICE.md"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/build.mjs && npx --yes serve -l 4321 ."
+  },
+  "peerDependencies": {
+    "tailwindcss": ">=3.4"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    }
+  }
+}
