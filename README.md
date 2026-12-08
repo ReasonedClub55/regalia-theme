@@ -1,5 +1,7 @@
 # regalia-theme
 
+Set up [automatic Fastfetch and static terminal backgrounds on Windows, Kali, or Arch](platforms/README.md).
+
 One design system for every Regalia app, tool, web page and deliverable.
 Plum-black void, violet signal, cyan HUD, notched geometry: lifted from the
 Regalia vault's Obsidian theme and packaged so everything you ship looks like

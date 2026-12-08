@@ -35,7 +35,9 @@
     "dist",
     "fonts",
     "tokens",
-    "NOTICE.md"
+    "NOTICE.md",
+    "terminal",
+    "platforms"
   ],
   "sideEffects": [
     "*.css"
