@@ -49,7 +49,7 @@ If Windows PowerShell refuses to run scripts, start it as
 | Starship | installs it with winget, else scoop (asks first) |
 | Font | JetBrainsMono Nerd Font for your user, no admin (asks first) |
 | Profile hook | dot-sources `shell\regalia.ps1` from the PowerShell 7 **and** 5.1 profiles |
-| Windows Terminal | the "Regalia" color scheme as a fragment; `-PatchWindowsTerminal` makes it the default, sets the font and adds the violet tab theme |
+| Windows Terminal | the "Regalia" color scheme as a fragment; `-PatchWindowsTerminal` makes it the default, sets the font and adds the violet tab theme; `-WindowsTerminalHud` adds the [HUD profiles](#windows-terminal-hud) |
 | VS Code | the [Regalia extension](../vscode/README.md), if `code` (or `codium`, `cursor`) is on PATH; `-NoVSCode` skips it |
 | CLI tools | the [bat theme and git colors](#cli-tools) (+ delta), for the tools you have; `-NoTools` skips them |
 
@@ -67,6 +67,7 @@ shell/regalia.ps1          PowerShell: prompt, PSReadLine syntax colors, $PSStyl
 emulators/
   windows-terminal.json    color scheme fragment
   windows-terminal-settings.jsonc   theme + profile defaults to paste, or merged by -PatchWindowsTerminal
+  windows-terminal-hud.hlsl          HUD pixel shader: notched frame, grid, glow, scanlines
   kitty.conf  alacritty.toml  ghostty/Regalia  Regalia.itermcolors
   Regalia.colorscheme      QTerminal (Kali's default) + Konsole
   xfce4-terminal.theme     xfce4-terminal preset
@@ -132,6 +133,35 @@ Knobs, set before the hook loads (top of `~/.bashrc`/`~/.zshrc`, or `$PROFILE`):
 **Windows Terminal**: `install.ps1` adds the scheme as a fragment. `-PatchWindowsTerminal` (needs PowerShell 7
 installed, but the installer itself can run from either PowerShell) also sets it as the default for every profile, sets the
 font and block cursor, and adds a violet-tab theme. Or paste `emulators/windows-terminal-settings.jsonc` into settings.json yourself.
+
+### Windows Terminal HUD
+
+![Windows Terminal HUD shader](../screenshots/windows-terminal-hud.png)
+
+<sub>The HUD shader rendered over a sample session (a WebGL port of the same HLSL, sample values).</sub>
+
+```powershell
+& $HOME\regalia-theme\terminal\install.ps1 -WindowsTerminalHud
+```
+
+Adds **Regalia HUD** profiles to the new-tab menu (PowerShell, plus one per WSL distro) as a fragment, so it works from
+Windows PowerShell 5.1 and never edits settings.json. Restart Windows Terminal, then pick one, or make it the default
+under Settings > Startup > Default profile. What they turn on:
+
+- **The HUD shader** (`emulators/windows-terminal-hud.hlsl`): the notched violet frame and cyan corner brackets, a faint
+  grid with tick marks behind the text, violet glow along the edges, a soft glow on colored text, light scanlines.
+  It is drawn at your display's real scale. Switch parts off at the top of the file (`#define RG_GRID 0`, ...) and open
+  a new tab. `RG_SWEEP 1` adds a moving scan band, but then Windows Terminal redraws every frame.
+- **Status in the tab title** (the [shell hook](#the-shell-hook)): `folder // host LAN-IP // VPN`, in PowerShell and in
+  bash/zsh under WSL (with `install.sh --shell` run there). `REGALIA_TITLE=0` turns it off.
+- A plain margin around the frame, with the text set a few pixels in from it (`RG_INSET_X`/`RG_INSET_Y`). Windows Terminal
+  puts its own padding outside the shader, so the shader moves the text itself; mouse selection lands that many pixels
+  off, and setting both to 0 turns the shift off. Also: scrollbar hidden (the mouse wheel still scrolls), block cursor,
+  Regalia colors.
+
+To put the shader on a profile you already have, add to it in settings.json:
+`"experimental.pixelShaderPath": "C:\\path\\to\\regalia-theme\\terminal\\emulators\\windows-terminal-hud.hlsl"`
+and `"padding": "12, 10"`. `-Uninstall` removes the HUD profiles with the rest.
 
 **QTerminal** (Kali's default): copy `emulators/Regalia.colorscheme` to `~/.config/qterminal.org/color-schemes/`, then pick
 **Regalia** under Preferences → Appearance → Color scheme.

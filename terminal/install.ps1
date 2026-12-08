@@ -11,6 +11,8 @@
     4. installs the "Regalia" Windows Terminal color scheme as a fragment     [Windows]
        -PatchWindowsTerminal also makes it the default + applies the Regalia tab theme
         (needs PowerShell 7 installed; works when this script is started from 5.1 too)
+       -WindowsTerminalHud adds "Regalia HUD" profiles (PowerShell + each WSL distro): the HUD
+        pixel shader (frame, grid, glow), status in the tab title. Works from Windows PowerShell 5.1.
     5. installs the Regalia VS Code extension if `code` (or codium/cursor) is on PATH (-NoVSCode skips)
     6. themes bat and git (+ delta) if installed; lazygit, ripgrep, jq are themed by the profile hook (-NoTools skips)
 
@@ -20,6 +22,7 @@
 .EXAMPLE
   .\install.ps1
   .\install.ps1 -Yes -PatchWindowsTerminal
+  .\install.ps1 -WindowsTerminalHud
   .\install.ps1 -Uninstall
 #>
 [CmdletBinding()]
@@ -32,6 +35,7 @@ param(
     [switch]$NoVSCode,
     [switch]$NoTools,
     [switch]$PatchWindowsTerminal,
+    [switch]$WindowsTerminalHud,
     [switch]$Uninstall
 )
 
@@ -87,6 +91,43 @@ function Set-Block($path, $body) {
     [IO.File]::WriteAllText($path, $new, $Utf8Bom)
 }
 
+# Windows Terminal fragment with the "Regalia HUD" profiles. Fragments need no settings.json edit
+# (so this works on Windows PowerShell 5.1 too) and go away with the fragment folder.
+function New-RegaliaHudFragment([string]$TerminalDir, [string]$Shell, [string[]]$Distros) {
+    $root = Split-Path -Parent $TerminalDir
+    $md5 = [System.Security.Cryptography.MD5]::Create()
+    $guidFor = { param($key) '{' + ([guid]::new($md5.ComputeHash([Text.Encoding]::UTF8.GetBytes('regalia-hud:' + $key)))).ToString() + '}' }
+    $look = [ordered]@{
+        'colorScheme'                  = 'Regalia'
+        'font'                         = [ordered]@{ 'face' = 'JetBrainsMono Nerd Font'; 'size' = 11 }
+        'cursorShape'                  = 'filledBox'
+        'padding'                      = '12, 10'
+        'opacity'                      = 100
+        'useAcrylic'                   = $false
+        'scrollbarState'               = 'hidden'
+        'intenseTextStyle'             = 'bold'
+        'suppressApplicationTitle'     = $false
+        'experimental.pixelShaderPath' = [IO.Path]::Combine($TerminalDir, 'emulators', 'windows-terminal-hud.hlsl')
+        'icon'                         = [IO.Path]::Combine($root, 'vscode', 'icon.png')
+    }
+    $list = @()
+    $p = [ordered]@{ 'name' = 'Regalia HUD'; 'guid' = (& $guidFor 'powershell'); 'commandline' = "$Shell -NoLogo"; 'startingDirectory' = '%USERPROFILE%' }
+    foreach ($k in $look.Keys) { $p[$k] = $look[$k] }
+    $list += $p
+    foreach ($d in $Distros) {
+        $p = [ordered]@{ 'name' = "Regalia HUD ($d)"; 'guid' = (& $guidFor "wsl:$d"); 'commandline' = "wsl.exe -d $d --cd ~" }
+        foreach ($k in $look.Keys) { $p[$k] = $look[$k] }
+        $list += $p
+    }
+    return ([ordered]@{ 'profiles' = $list } | ConvertTo-Json -Depth 8)
+}
+function Get-WslDistros {
+    if (-not (Get-Command wsl.exe -CommandType Application -ErrorAction SilentlyContinue)) { return @() }
+    $raw = Invoke-Native wsl.exe @('--list', '--quiet') -Output   # UTF-16 output: strip the NULs
+    if ($LASTEXITCODE -ne 0) { return @() }
+    return @($raw | ForEach-Object { ($_ -replace "`0", '').Trim() } | Where-Object { $_ -match '^[A-Za-z0-9._-]+$' -and $_ -notmatch '^docker-desktop' })
+}
+
 function Get-ProfileTargets {
     if ($OnWindows) {
         $docs = [Environment]::GetFolderPath('MyDocuments')   # follows OneDrive redirection
@@ -115,7 +156,7 @@ if ($Uninstall) {
         $t = Read-Text $p
         if ($t.Contains($Begin)) { [IO.File]::WriteAllText($p, (Remove-Block $t) + [Environment]::NewLine, $Utf8Bom); Ok "cleaned $p" }
     }
-    if ($WTFragment -and (Test-Path $WTFragment)) { Remove-Item (Split-Path -Parent $WTFragment) -Recurse -Force; Ok 'removed Windows Terminal fragments (Regalia scheme, and HUD profiles from an earlier install)' }
+    if ($WTFragment -and (Test-Path $WTFragment)) { Remove-Item (Split-Path -Parent $WTFragment) -Recurse -Force; Ok 'removed Windows Terminal fragments (Regalia scheme, HUD profiles)' }
     $batExe = Get-Command bat -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($batExe) {
         $batCfg = @(Invoke-Native $batExe.Source @('--config-file') -Output)[0]
@@ -224,7 +265,19 @@ else {
         Ok 'Windows Terminal: "Regalia" color scheme installed (fragment)'
 
         $hudFile = Join-Path (Split-Path -Parent $WTFragment) 'regalia-hud.json'
-        if (Test-Path $hudFile) { Skip 'Windows Terminal HUD profiles from an earlier install were left in place (-Uninstall removes them)' }
+        if ($WindowsTerminalHud) {
+            $shell = if (Get-Command pwsh.exe -CommandType Application -ErrorAction SilentlyContinue) { 'pwsh.exe' } else { 'powershell.exe' }
+            $distros = @(Get-WslDistros)
+            [IO.File]::WriteAllText($hudFile, (New-RegaliaHudFragment $Dir $shell $distros), (New-Object System.Text.UTF8Encoding $false))
+            $names = @('Regalia HUD') + @($distros | ForEach-Object { "Regalia HUD ($_)" })
+            Ok ('Windows Terminal HUD profiles: ' + ($names -join ', '))
+            Skip 'restart Windows Terminal, then pick one from the new-tab menu (default: Settings > Startup > Default profile)'
+            Skip 'tab title shows folder // host LAN-IP // VPN; $env:REGALIA_TITLE = ''0'' turns it off'
+        } elseif (Test-Path $hudFile) {
+            Ok 'Windows Terminal HUD profiles: kept from an earlier install (-Uninstall removes them)'
+        } else {
+            Skip 'Windows Terminal HUD (frame, grid, glow shader + status in the tab title): re-run with -WindowsTerminalHud'
+        }
 
         $wtFiles = @(Get-WTSettingsPaths)
         if ($PatchWindowsTerminal) {

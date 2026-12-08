@@ -3,6 +3,11 @@
 Set up [automatic Fastfetch and static terminal backgrounds on Windows, Kali, or Arch](platforms/README.md).
 The [terminal guide](terminal/README.md) adds the Starship prompt, shell colors, terminal color schemes and a host / IP / VPN status bar.
 The [VS Code extension](vscode/README.md) brings the same colors to the editor.
+For the notched frame, grid and glow in Windows Terminal, add the [HUD profiles](terminal/README.md#windows-terminal-hud):
+
+```powershell
+& .\terminal\install.ps1 -PatchWindowsTerminal -WindowsTerminalHud   # Windows
+```
 
 One design system for every Regalia app, tool, web page and deliverable.
 Plum-black void, violet signal, cyan HUD, notched geometry: lifted from the

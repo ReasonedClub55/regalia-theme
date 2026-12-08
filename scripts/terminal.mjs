@@ -47,8 +47,9 @@ export function buildTerminal(root, tokens) {
       .replace("{{banner_lua}}", `-- ${note(file)}`)
       .replace("{{starship_palette}}", starshipPalette)
       .replace("{{jq_colors}}", jqColors)
-      .replace(/\{\{([a-z0-9-]+)(\.rgb)?\}\}/g, (m, name, form) => {
+      .replace(/\{\{([a-z0-9-]+)(\.rgb|\.f3)?\}\}/g, (m, name, form) => {
         if (!(name in P)) throw new Error(`Unknown color {{${name}}} in src/terminal/${file}`);
+        if (form === ".f3") return `float3(${rgb(P[name]).map((c) => (c / 255).toFixed(4)).join(", ")})`; // HLSL
         return form ? rgb(P[name]).join(";") : P[name];
       });
   }
@@ -61,6 +62,7 @@ export function buildTerminal(root, tokens) {
   if (/[^\x00-\x7f]/.test(ps1)) throw new Error("regalia.ps1 must stay pure ASCII (Windows PowerShell 5.1 reads BOM-less files as ANSI)");
   write("shell/regalia.ps1", ps1);
   write("tmux/regalia.conf", render("tmux.conf"));
+  write("emulators/windows-terminal-hud.hlsl", render("windows-terminal-hud.hlsl", "//"));
   write("fastfetch/regalia.jsonc", fastfetchFile(buildFastfetch(P, rgb, false), note(), false));
   write("fastfetch/regalia-plain.jsonc", fastfetchFile(buildFastfetch(P, rgb, true), note(), true));
   // the logo on its own, for cat / type / Get-Content (24-bit color, braille)
