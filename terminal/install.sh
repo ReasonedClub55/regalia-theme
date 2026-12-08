@@ -1,13 +1,27 @@
 #!/usr/bin/env bash
 # Enable the Regalia Fastfetch snapshot for this user's interactive Linux shells.
+#   --starship   also the Regalia Starship prompt in Zsh
+#   --shell      also the Regalia shell hook in Bash and Zsh: prompt, ls/grep/man/fzf colors,
+#                Zsh syntax colors, and the host/IP/VPN status in a Windows Terminal tab title
+#   --tmux       also the Regalia tmux theme with the bottom status bar (host, IP, VPN)
+#   --uninstall  remove everything this installer added
 set -euo pipefail
 
-case "${1:-}" in
-  '') action=install ;;
-  --starship) action=starship ;;
-  --uninstall) action=uninstall ;;
-  *) echo 'Usage: bash terminal/install.sh [--starship | --uninstall]' >&2; exit 2 ;;
-esac
+usage='Usage: bash terminal/install.sh [--starship] [--shell] [--tmux] | --uninstall'
+action=install; with_starship=0; with_shell=0; with_tmux=0
+for arg in "$@"; do
+  case $arg in
+    --starship) with_starship=1 ;;
+    --shell) with_shell=1 ;;
+    --tmux) with_tmux=1 ;;
+    --uninstall) action=uninstall ;;
+    *) echo "$usage" >&2; exit 2 ;;
+  esac
+done
+if [[ $action == uninstall && $# -ne 1 ]]; then
+  echo "$usage" >&2
+  exit 2
+fi
 if [[ -n ${SUDO_USER:-} && $SUDO_USER != "$(id -un)" ]]; then
   echo 'Run this installer as your normal user so it configures your shell.' >&2
   exit 1
@@ -18,7 +32,7 @@ if [[ $action != uninstall ]] && ! command -v fastfetch >/dev/null; then
   exit 1
 fi
 
-if [[ $action == starship ]]; then
+if [[ $with_starship == 1 ]]; then
   if ! command -v zsh >/dev/null; then
     echo 'The --starship option configures Zsh. Install Zsh first.' >&2
     exit 1
@@ -27,6 +41,10 @@ if [[ $action == starship ]]; then
     echo 'Starship is missing. Install it from https://starship.rs/guide/ and rerun with --starship.' >&2
     exit 1
   fi
+fi
+if [[ $with_tmux == 1 ]] && ! command -v tmux >/dev/null; then
+  echo 'tmux is missing. On Kali run: sudo apt install tmux. On Arch: sudo pacman -S tmux.' >&2
+  exit 1
 fi
 
 terminal_dir=$(cd -- "$(dirname -- "$0")" && pwd -P)
@@ -67,19 +85,56 @@ for rc in "${rc_files[@]}"; do
 done
 # Source the prompt hook in Zsh itself after Kali has assigned its default PROMPT.
 zsh_rc="$zsh_dir/.zshrc"
-if [[ $action == starship || $action == uninstall ]]; then
+if [[ $with_starship == 1 || $action == uninstall ]]; then
   if [[ -f $zsh_rc ]] && grep -q ' # regalia-starship-prompt$' "$zsh_rc"; then
     sed --follow-symlinks -i '/ # regalia-starship-prompt$/d' "$zsh_rc"
   fi
-  if [[ $action == starship ]]; then
+  if [[ $with_starship == 1 ]]; then
     printf -v hook '%q' "$terminal_dir/init-starship.zsh"
     printf '[ -r %s ] && . %s # regalia-starship-prompt\n' "$hook" "$hook" >> "$zsh_rc"
     printf 'Enabled the Regalia Starship prompt in %s\n' "$zsh_rc"
   fi
 fi
 
+# The shell hook: same rc files, sourced last so it sees the distro's own prompt and aliases.
+if [[ $with_shell == 1 || $action == uninstall ]]; then
+  printf -v hook '%q' "$terminal_dir/shell/regalia.sh"
+  for rc in "${rc_files[@]}"; do
+    if [[ -f $rc ]] && grep -q ' # regalia-shell-hook$' "$rc"; then
+      sed --follow-symlinks -i '/ # regalia-shell-hook$/d' "$rc"
+    fi
+    if [[ $with_shell == 1 ]]; then
+      printf '[ -r %s ] && . %s # regalia-shell-hook\n' "$hook" "$hook" >> "$rc"
+      printf 'Enabled the Regalia shell hook in %s\n' "$rc"
+    fi
+  done
+fi
+
+# tmux reads ~/.tmux.conf, or ~/.config/tmux/tmux.conf when that is the only one.
+tmux_conf=$HOME/.tmux.conf
+xdg_tmux=${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf
+[[ ! -f $tmux_conf && -f $xdg_tmux ]] && tmux_conf=$xdg_tmux
+if [[ $with_tmux == 1 || $action == uninstall ]]; then
+  for conf in "$HOME/.tmux.conf" "$xdg_tmux"; do
+    if [[ -f $conf ]] && grep -q '^# regalia-tmux$' "$conf"; then
+      # The marker line and the two tmux commands that follow it.
+      sed --follow-symlinks -i '/^# regalia-tmux$/,+2d' "$conf"
+    fi
+  done
+  if [[ $with_tmux == 1 ]]; then
+    # tmux quotes: single quotes, and a path with a ' in it cannot be written there.
+    if [[ $terminal_dir == *"'"* ]]; then
+      echo "The tmux theme needs a checkout path without a single quote: $terminal_dir" >&2
+      exit 1
+    fi
+    mkdir -p -- "$(dirname -- "$tmux_conf")"
+    printf "# regalia-tmux\nset -g @regalia_dir '%s'\nsource-file '%s'\n" "$terminal_dir/tmux" "$terminal_dir/tmux/regalia.conf" >> "$tmux_conf"
+    printf 'Enabled the Regalia tmux theme in %s. In a running tmux: tmux source-file %q\n' "$tmux_conf" "$tmux_conf"
+  fi
+fi
+
 if [[ $action != uninstall ]]; then
   echo 'Open a new Bash or Zsh terminal tab to see Fastfetch.'
 else
-  echo 'Removed installer-managed Fastfetch and Starship entries.'
+  echo 'Removed installer-managed Fastfetch, Starship, shell hook and tmux entries.'
 fi

@@ -1,0 +1,6 @@
+# Keep LF everywhere so shell scripts work in WSL / Git Bash even when cloned on Windows
+* text=auto eol=lf
+*.woff2 binary
+*.ttf binary
+*.png binary
+*.jpg binary

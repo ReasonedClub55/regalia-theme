@@ -142,6 +142,30 @@ export declare const tokens: {
     readonly "syntax-tag": string;
     readonly "syntax-value": string;
   };
+  readonly "terminal": {
+    readonly "background": string;
+    readonly "foreground": string;
+    readonly "cursor": string;
+    readonly "cursor-text": string;
+    readonly "selection": string;
+    readonly "selection-text": string;
+    readonly "black": string;
+    readonly "red": string;
+    readonly "green": string;
+    readonly "yellow": string;
+    readonly "blue": string;
+    readonly "magenta": string;
+    readonly "cyan": string;
+    readonly "white": string;
+    readonly "bright-black": string;
+    readonly "bright-red": string;
+    readonly "bright-green": string;
+    readonly "bright-yellow": string;
+    readonly "bright-blue": string;
+    readonly "bright-magenta": string;
+    readonly "bright-cyan": string;
+    readonly "bright-white": string;
+  };
   readonly "font": {
     readonly "family": {
       readonly "ui": string;
@@ -217,6 +241,6 @@ export declare const tokens: {
     };
   };
 };
-export type RegaliaVar = "color.brand.violet" | "color.brand.violet-bright" | "color.brand.violet-deep" | "color.brand.cyan" | "color.brand.cerulean" | "color.brand.red" | "color.brand.orange" | "color.brand.yellow" | "color.brand.green" | "color.surface.void" | "color.surface.near" | "color.surface.panel" | "color.surface.raised" | "color.surface.rim" | "color.surface.steel" | "color.surface.code" | "color.surface.grid" | "color.ink.white" | "color.ink.normal" | "color.ink.muted" | "color.ink.soft" | "color.ink.dim" | "color.ink.faint" | "color.ink.black" | "semantic.bg" | "semantic.bg-alt" | "semantic.bg-panel" | "semantic.bg-raised" | "semantic.bg-code" | "semantic.bg-grid" | "semantic.fg" | "semantic.fg-strong" | "semantic.fg-muted" | "semantic.fg-dim" | "semantic.fg-faint" | "semantic.fg-on-accent" | "semantic.accent" | "semantic.accent-hover" | "semantic.accent-deep" | "semantic.link" | "semantic.link-hover" | "semantic.link-unresolved" | "semantic.focus" | "semantic.info" | "semantic.success" | "semantic.warning" | "semantic.failure" | "semantic.danger" | "semantic.h1" | "semantic.h2" | "semantic.h3" | "semantic.h4" | "semantic.h5" | "semantic.h6" | "semantic.border" | "semantic.border-strong" | "semantic.border-faint" | "semantic.border-focus" | "semantic.ring" | "semantic.hover" | "semantic.active" | "semantic.selection" | "semantic.highlight" | "semantic.zebra" | "semantic.overlay" | "syntax.normal" | "syntax.comment" | "syntax.function" | "syntax.important" | "syntax.keyword" | "syntax.operator" | "syntax.property" | "syntax.punctuation" | "syntax.string" | "syntax.tag" | "syntax.value" | "font.family.ui" | "font.family.text" | "font.family.mono" | "font.size.xs" | "font.size.sm" | "font.size.md" | "font.size.base" | "font.size.lg" | "font.size.h1" | "font.size.h2" | "font.size.h3" | "font.size.h4" | "font.size.h5" | "font.size.h6" | "font.size.code" | "font.size.label" | "font.weight.regular" | "font.weight.medium" | "font.weight.semibold" | "font.weight.bold" | "font.weight.black" | "font.tracking.tight" | "font.tracking.none" | "font.tracking.title" | "font.tracking.label" | "font.tracking.hud" | "font.tracking.wide" | "font.leading.body" | "font.leading.tight" | "font.leading.h1" | "font.leading.h2" | "font.leading.h3" | "size.measure" | "size.radius-none" | "size.radius" | "size.hairline" | "size.frame" | "size.rail" | "size.notch-sm" | "size.notch" | "size.notch-lg" | "shadow.glow-accent" | "shadow.glow-cyan" | "shadow.hard" | "shadow.panel" | "shadow.title" | "motion.ease.dock" | "motion.ease.press" | "motion.ease.signal" | "motion.duration.press" | "motion.duration.hover" | "motion.duration.dock";
+export type RegaliaVar = "color.brand.violet" | "color.brand.violet-bright" | "color.brand.violet-deep" | "color.brand.cyan" | "color.brand.cerulean" | "color.brand.red" | "color.brand.orange" | "color.brand.yellow" | "color.brand.green" | "color.surface.void" | "color.surface.near" | "color.surface.panel" | "color.surface.raised" | "color.surface.rim" | "color.surface.steel" | "color.surface.code" | "color.surface.grid" | "color.ink.white" | "color.ink.normal" | "color.ink.muted" | "color.ink.soft" | "color.ink.dim" | "color.ink.faint" | "color.ink.black" | "semantic.bg" | "semantic.bg-alt" | "semantic.bg-panel" | "semantic.bg-raised" | "semantic.bg-code" | "semantic.bg-grid" | "semantic.fg" | "semantic.fg-strong" | "semantic.fg-muted" | "semantic.fg-dim" | "semantic.fg-faint" | "semantic.fg-on-accent" | "semantic.accent" | "semantic.accent-hover" | "semantic.accent-deep" | "semantic.link" | "semantic.link-hover" | "semantic.link-unresolved" | "semantic.focus" | "semantic.info" | "semantic.success" | "semantic.warning" | "semantic.failure" | "semantic.danger" | "semantic.h1" | "semantic.h2" | "semantic.h3" | "semantic.h4" | "semantic.h5" | "semantic.h6" | "semantic.border" | "semantic.border-strong" | "semantic.border-faint" | "semantic.border-focus" | "semantic.ring" | "semantic.hover" | "semantic.active" | "semantic.selection" | "semantic.highlight" | "semantic.zebra" | "semantic.overlay" | "syntax.normal" | "syntax.comment" | "syntax.function" | "syntax.important" | "syntax.keyword" | "syntax.operator" | "syntax.property" | "syntax.punctuation" | "syntax.string" | "syntax.tag" | "syntax.value" | "terminal.background" | "terminal.foreground" | "terminal.cursor" | "terminal.cursor-text" | "terminal.selection" | "terminal.selection-text" | "terminal.black" | "terminal.red" | "terminal.green" | "terminal.yellow" | "terminal.blue" | "terminal.magenta" | "terminal.cyan" | "terminal.white" | "terminal.bright-black" | "terminal.bright-red" | "terminal.bright-green" | "terminal.bright-yellow" | "terminal.bright-blue" | "terminal.bright-magenta" | "terminal.bright-cyan" | "terminal.bright-white" | "font.family.ui" | "font.family.text" | "font.family.mono" | "font.size.xs" | "font.size.sm" | "font.size.md" | "font.size.base" | "font.size.lg" | "font.size.h1" | "font.size.h2" | "font.size.h3" | "font.size.h4" | "font.size.h5" | "font.size.h6" | "font.size.code" | "font.size.label" | "font.weight.regular" | "font.weight.medium" | "font.weight.semibold" | "font.weight.bold" | "font.weight.black" | "font.tracking.tight" | "font.tracking.none" | "font.tracking.title" | "font.tracking.label" | "font.tracking.hud" | "font.tracking.wide" | "font.leading.body" | "font.leading.tight" | "font.leading.h1" | "font.leading.h2" | "font.leading.h3" | "size.measure" | "size.radius-none" | "size.radius" | "size.hairline" | "size.frame" | "size.rail" | "size.notch-sm" | "size.notch" | "size.notch-lg" | "shadow.glow-accent" | "shadow.glow-cyan" | "shadow.hard" | "shadow.panel" | "shadow.title" | "motion.ease.dock" | "motion.ease.press" | "motion.ease.signal" | "motion.duration.press" | "motion.duration.hover" | "motion.duration.dock";
 export declare const vars: Readonly<Record<RegaliaVar, string>>;
 export default tokens;

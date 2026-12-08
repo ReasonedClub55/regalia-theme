@@ -210,6 +210,52 @@
   --rg-syntax-value: var(--rg-orange);
   --rg-syntax-value-rgb: var(--rg-orange-rgb);
 
+  /* Terminal ANSI (xterm.js etc.) */
+  --rg-term-background: var(--rg-surface-void);
+  --rg-term-background-rgb: var(--rg-surface-void-rgb);
+  --rg-term-foreground: var(--rg-ink-normal);
+  --rg-term-foreground-rgb: var(--rg-ink-normal-rgb);
+  --rg-term-cursor: var(--rg-cyan);
+  --rg-term-cursor-rgb: var(--rg-cyan-rgb);
+  --rg-term-cursor-text: var(--rg-ink-black);
+  --rg-term-cursor-text-rgb: var(--rg-ink-black-rgb);
+  --rg-term-selection: #450956;
+  --rg-term-selection-rgb: 69 9 86;
+  --rg-term-selection-text: var(--rg-ink-white);
+  --rg-term-selection-text-rgb: var(--rg-ink-white-rgb);
+  --rg-term-black: var(--rg-surface-panel);
+  --rg-term-black-rgb: var(--rg-surface-panel-rgb);
+  --rg-term-red: var(--rg-red);
+  --rg-term-red-rgb: var(--rg-red-rgb);
+  --rg-term-green: var(--rg-green);
+  --rg-term-green-rgb: var(--rg-green-rgb);
+  --rg-term-yellow: var(--rg-yellow);
+  --rg-term-yellow-rgb: var(--rg-yellow-rgb);
+  --rg-term-blue: var(--rg-cerulean);
+  --rg-term-blue-rgb: var(--rg-cerulean-rgb);
+  --rg-term-magenta: var(--rg-violet);
+  --rg-term-magenta-rgb: var(--rg-violet-rgb);
+  --rg-term-cyan: var(--rg-cyan);
+  --rg-term-cyan-rgb: var(--rg-cyan-rgb);
+  --rg-term-white: var(--rg-ink-muted);
+  --rg-term-white-rgb: var(--rg-ink-muted-rgb);
+  --rg-term-bright-black: var(--rg-ink-dim);
+  --rg-term-bright-black-rgb: var(--rg-ink-dim-rgb);
+  --rg-term-bright-red: #ff5470;
+  --rg-term-bright-red-rgb: 255 84 112;
+  --rg-term-bright-green: #7dff63;
+  --rg-term-bright-green-rgb: 125 255 99;
+  --rg-term-bright-yellow: #fff35c;
+  --rg-term-bright-yellow-rgb: 255 243 92;
+  --rg-term-bright-blue: #6bbcff;
+  --rg-term-bright-blue-rgb: 107 188 255;
+  --rg-term-bright-magenta: var(--rg-violet-bright);
+  --rg-term-bright-magenta-rgb: var(--rg-violet-bright-rgb);
+  --rg-term-bright-cyan: #7af8ff;
+  --rg-term-bright-cyan-rgb: 122 248 255;
+  --rg-term-bright-white: var(--rg-ink-white);
+  --rg-term-bright-white-rgb: var(--rg-ink-white-rgb);
+
   /* Type */
   --rg-font-ui: Rajdhani, "Segoe UI", system-ui, sans-serif;
   --rg-font-text: Rajdhani, "Segoe UI", system-ui, sans-serif;

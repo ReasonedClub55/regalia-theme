@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run on Linux with Bash, Zsh and util-linux script.
+# Run on Linux with Bash, Zsh, tmux and util-linux script.
 set -euo pipefail
 root=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
 tmp=$(mktemp -d)
@@ -54,10 +54,35 @@ CHECK
 script -qec "zsh -ic '. $tmp/check-prompt.zsh'" /dev/null </dev/null >/dev/null
 [[ $(wc -l < "$HOME/calls") == 3 ]]
 
+# The shell hook and the tmux theme, installed twice: one entry each.
+printf '%s\n' '# personal tmux settings' > "$HOME/.tmux.conf"
+bash terminal/install.sh --starship --shell --tmux
+bash terminal/install.sh --starship --shell --tmux
+for rc in "$HOME/.bashrc" "$HOME/zsh settings/.zshrc"; do
+  [[ $(grep -c ' # regalia-shell-hook$' "$rc") == 1 ]]
+  [[ $(grep -c ' # regalia-fastfetch-startup$' "$rc") == 1 ]]
+done
+[[ $(grep -c '^# regalia-tmux$' "$HOME/.tmux.conf") == 1 ]]
+# The hook finds this checkout and sets the colors, and the snapshot still shows once per shell.
+cat > "$tmp/check-hook.sh" <<'CHECK'
+[[ $REGALIA_TERMINAL == "$PWD/terminal" && $LS_COLORS == *'di=1;38;2;'* && $STARSHIP_CONFIG == "$PWD/terminal/starship.toml" ]] || exit 9
+CHECK
+script -qec "bash --noprofile -ic '. ~/.bashrc; . $tmp/check-hook.sh'" /dev/null </dev/null >/dev/null
+script -qec "zsh -ic '. $tmp/check-hook.sh; . $tmp/check-prompt.zsh'" /dev/null </dev/null >/dev/null
+[[ $(wc -l < "$HOME/calls") == 5 ]]
+# tmux loads the theme from the checkout (the path has a space in it).
+sock="regalia-test-$$"
+tmux -L "$sock" -f "$HOME/.tmux.conf" new-session -d
+[[ $(tmux -L "$sock" show -gv @regalia_dir) == "$PWD/terminal/tmux" ]]
+[[ $(tmux -L "$sock" show -gv status-right) == *'regalia-status.sh'* ]]
+tmux -L "$sock" kill-server
+
 bash terminal/install.sh --uninstall
 [[ -L "$HOME/.bashrc" ]]
 for rc in "$HOME/.bashrc" "$HOME/zsh settings/.zshrc"; do
   grep -Fxq '# personal settings' "$rc"
-  if grep -Eq 'regalia-fastfetch-startup|regalia-starship-prompt' "$rc"; then exit 1; fi
+  if grep -Eq 'regalia-fastfetch-startup|regalia-starship-prompt|regalia-shell-hook' "$rc"; then exit 1; fi
 done
-echo 'Fastfetch installer checks passed.'
+grep -Fxq '# personal tmux settings' "$HOME/.tmux.conf"
+if grep -q 'regalia' "$HOME/.tmux.conf"; then exit 1; fi
+echo 'Terminal installer checks passed.'

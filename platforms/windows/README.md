@@ -12,4 +12,14 @@ Keep the checkout in a stable Windows folder. In Windows Terminal, open **Settin
 pwsh.exe -NoExit -File "C:\Themes\regalia-theme\terminal\start-fastfetch.ps1"
 ```
 
+## Prompt, colors and tab status
+
+Run the terminal installer once from PowerShell. It asks before installing Starship and JetBrainsMono Nerd Font, adds the Regalia hook to your PowerShell 7 and Windows PowerShell 5.1 profiles, and installs the Regalia color scheme for Windows Terminal. `-PatchWindowsTerminal` also makes Regalia the default scheme and font.
+
+```powershell
+& "C:\Themes\regalia-theme\terminal\install.ps1" -PatchWindowsTerminal
+```
+
+The hook gives PowerShell the Regalia prompt, command-line syntax colors and file colors, and shows `folder // host LAN-IP // VPN` in the tab title. Use `-Uninstall` to remove it. The [terminal guide](../../terminal/README.md) has the details.
+
 For a WSL tab, leave its launch command in place and use the [Linux shell startup instructions](../README.md) inside the distro. To undo the PowerShell setup, restore the original command line. You can clear the background image in **Appearance**. These steps apply to the terminal profile and use the standard Windows taskbar.
