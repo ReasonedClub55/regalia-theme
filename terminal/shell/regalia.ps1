@@ -143,9 +143,21 @@ if (Get-Command fastfetch -CommandType Application -ErrorAction SilentlyContinue
     Remove-Variable rgFfOwn -ErrorAction SilentlyContinue
 }
 
-# -- 6. true color for terminals that support it but don't say so -------------
+# -- 6. CLI tools: colors only, and only where you haven't set your own ---------
 if (-not $env:COLORTERM -and ($env:WT_SESSION -or $env:TERM_PROGRAM -in @('vscode', 'iTerm.app', 'ghostty'))) {
     $env:COLORTERM = 'truecolor'
+}
+if (-not $env:RIPGREP_CONFIG_PATH) { $env:RIPGREP_CONFIG_PATH = [IO.Path]::Combine($env:REGALIA_TERMINAL, 'tools', 'ripgrep', 'regalia.ripgreprc') }
+if (-not $env:JQ_COLORS) { $env:JQ_COLORS = '38;5;102:38;5;202:38;5;202:38;5;202:38;5;39:38;5;253:38;5;253:38;5;171' }
+if (-not $env:LG_CONFIG_FILE -and (Get-Command lazygit -CommandType Application -ErrorAction SilentlyContinue)) {
+    $rgLg = @([IO.Path]::Combine($env:REGALIA_TERMINAL, 'tools', 'lazygit', 'regalia.yml'))
+    $rgLgOwn = @([IO.Path]::Combine($HOME, '.config', 'lazygit', 'config.yml'))
+    if ($env:APPDATA) { $rgLgOwn = @([IO.Path]::Combine($env:APPDATA, 'lazygit', 'config.yml')) + $rgLgOwn }
+    if ($env:XDG_CONFIG_HOME) { $rgLgOwn = @([IO.Path]::Combine($env:XDG_CONFIG_HOME, 'lazygit', 'config.yml')) + $rgLgOwn }
+    $rgLgFound = $rgLgOwn | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($rgLgFound) { $rgLg += $rgLgFound }
+    $env:LG_CONFIG_FILE = $rgLg -join ','
+    Remove-Variable rgLg, rgLgOwn, rgLgFound -ErrorAction SilentlyContinue
 }
 
 # -- 7. Windows Terminal tab title: the HUD status (folder // host LAN-IP // VPN) --

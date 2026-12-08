@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync, chmodSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { buildFastfetch, fastfetchFile, skullRows, vpnWindowsScript } from "./fastfetch.mjs";
+import { xterm256 } from "./clitools.mjs";
 
 export function buildTerminal(root, tokens) {
   const out = join(root, "terminal");
@@ -36,12 +37,16 @@ export function buildTerminal(root, tokens) {
       .map(([k, v]) => `rg_${k.replace(/-/g, "_")} = "${v}"`)
       .join("\n");
 
+  // jq 1.7 only takes short color codes, so 256-color: null:false:true:numbers:strings:arrays:objects:keys
+  const jqColors = [P.dim, P.orange, P.orange, P.orange, P.cerulean, P.muted, P.muted, P["violet-bright"]].map((h) => `38;5;${xterm256(h)}`).join(":");
+
   function render(file, commentPrefix = "#") {
     const tpl = readFileSync(join(root, "src/terminal", file), "utf8");
     return tpl
       .replace("{{banner}}", `${commentPrefix} ${note(file)}`)
       .replace("{{banner_lua}}", `-- ${note(file)}`)
       .replace("{{starship_palette}}", starshipPalette)
+      .replace("{{jq_colors}}", jqColors)
       .replace(/\{\{([a-z0-9-]+)(\.rgb)?\}\}/g, (m, name, form) => {
         if (!(name in P)) throw new Error(`Unknown color {{${name}}} in src/terminal/${file}`);
         return form ? rgb(P[name]).join(";") : P[name];

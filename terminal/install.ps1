@@ -12,6 +12,7 @@
        -PatchWindowsTerminal also makes it the default + applies the Regalia tab theme
         (needs PowerShell 7 installed; works when this script is started from 5.1 too)
     5. installs the Regalia VS Code extension if `code` (or codium/cursor) is on PATH (-NoVSCode skips)
+    6. themes bat and git (+ delta) if installed; lazygit, ripgrep, jq are themed by the profile hook (-NoTools skips)
 
   The profile hook references THIS checkout, so `git pull` updates every shell at once.
   The Fastfetch snapshot when a tab opens is set up separately: see platforms\windows\README.md.
@@ -29,6 +30,7 @@ param(
     [switch]$NoProfile,
     [switch]$NoEmulators,
     [switch]$NoVSCode,
+    [switch]$NoTools,
     [switch]$PatchWindowsTerminal,
     [switch]$Uninstall
 )
@@ -114,7 +116,6 @@ if ($Uninstall) {
         if ($t.Contains($Begin)) { [IO.File]::WriteAllText($p, (Remove-Block $t) + [Environment]::NewLine, $Utf8Bom); Ok "cleaned $p" }
     }
     if ($WTFragment -and (Test-Path $WTFragment)) { Remove-Item (Split-Path -Parent $WTFragment) -Recurse -Force; Ok 'removed Windows Terminal fragments (Regalia scheme, and HUD profiles from an earlier install)' }
-    # bat and git settings that an earlier, fuller version of this installer added
     $batExe = Get-Command bat -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($batExe) {
         $batCfg = @(Invoke-Native $batExe.Source @('--config-file') -Output)[0]
@@ -125,7 +126,7 @@ if ($Uninstall) {
         $inc = @(Invoke-Native git @('config', '--global', '--get-all', 'include.path') -Output) | Where-Object { $_ -like '*regalia.gitconfig' }
         if ($inc) { Invoke-Native git @('config', '--global', '--unset-all', 'include.path', 'regalia\.gitconfig'); Ok 'removed the Regalia include from ~/.gitconfig' }
     }
-    Skip 'Starship, the font, theme files and settings.json backups were left in place'
+    Skip 'Starship, the font, theme files, settings.json backups and a delta core.pager were left in place'
     return
 }
 
@@ -268,6 +269,55 @@ else {
         if ($LASTEXITCODE -eq 0) { Ok "${ed}: Regalia extension installed (Ctrl+K Ctrl+T > Regalia; settings: emulators\vscode-settings.json)" }
         else { Skip "${ed}: could not install $vsix" }
     }
+}
+
+# -- 6. CLI tools --------------------------------------------------------------
+Step 'CLI tools'
+if ($NoTools) { Skip 'skipped (-NoTools)' }
+else {
+    $noBom = New-Object System.Text.UTF8Encoding $false
+    $batExe = Get-Command bat -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $batExe) { $batExe = Get-Command batcat -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1 }
+    if ($batExe) {
+        $batDir = @(Invoke-Native $batExe.Source @('--config-dir') -Output)[0]
+        $batCfg = @(Invoke-Native $batExe.Source @('--config-file') -Output)[0]
+        $themes = [IO.Path]::Combine($batDir, 'themes')
+        New-Item -ItemType Directory -Force -Path $themes, (Split-Path -Parent $batCfg) | Out-Null
+        Get-ChildItem ([IO.Path]::Combine($Dir, 'tools', 'bat')) -Filter '*.tmTheme' | Copy-Item -Destination $themes -Force
+        Invoke-Native $batExe.Source @('cache', '--build')
+        if ($LASTEXITCODE -eq 0) {
+            $own = (Remove-Block (Read-Text $batCfg)) -split "`n" | Where-Object { $_ -match '^--theme' }
+            if ($own) { Skip 'bat: themes installed; your bat config already picks a --theme (use --theme=Regalia to switch)' }
+            else {
+                # bat reads its config as plain UTF-8: no BOM
+                if ((Test-Path $batCfg) -and -not (Test-Path "$batCfg.regalia-bak")) { Copy-Item $batCfg "$batCfg.regalia-bak" }
+                $t = Remove-Block (Read-Text $batCfg)
+                $nl = [Environment]::NewLine
+                [IO.File]::WriteAllText($batCfg, $t + $(if ($t) { $nl + $nl } else { '' }) + $Begin + $nl + '--theme="Regalia"' + $nl + $End + $nl, $noBom)
+                Ok "bat: Regalia theme ($batCfg)"
+            }
+        } else { Skip "bat: 'bat cache --build' failed, theme not selected" }
+    } else { Skip 'bat not installed (winget install sharkdp.bat)' }
+
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+        $gitInc = [IO.Path]::Combine($Dir, 'tools', 'git', 'regalia.gitconfig') -replace '\\', '/'
+        $have = @(Invoke-Native git @('config', '--global', '--get-all', 'include.path') -Output)
+        if ($have -contains $gitInc) { Ok 'git: Regalia colors already included' }
+        else { Invoke-Native git @('config', '--global', '--add', 'include.path', $gitInc); Ok 'git: Regalia colors (include in ~/.gitconfig)' }
+        if (Get-Command delta -ErrorAction SilentlyContinue) {
+            $pager = @(Invoke-Native git @('config', '--global', '--get', 'core.pager') -Output)[0]
+            if (-not $pager) {
+                Invoke-Native git @('config', '--global', 'core.pager', 'delta')
+                Invoke-Native git @('config', '--global', 'interactive.diffFilter', 'delta --color-only')
+                Ok "delta: set as git's pager"
+            } else { Skip "delta: core.pager is already set ($pager); left alone" }
+        } else { Skip 'delta not installed (winget install dandavison.delta)' }
+    } else { Skip 'git not installed' }
+
+    if ((Get-Command btop -ErrorAction SilentlyContinue) -and -not $IsWindows -and $PSVersionTable.PSVersion.Major -ge 6) {
+        Skip 'btop: run install.sh for its theme'
+    }
+    Skip 'lazygit, ripgrep, jq: themed by the profile hook (no files changed)'
 }
 
 Step 'Done'

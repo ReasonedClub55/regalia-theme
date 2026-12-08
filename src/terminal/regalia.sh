@@ -162,10 +162,22 @@ if command -v fastfetch >/dev/null 2>&1; then
   unset _rg_ff_dir
 fi
 
-# ── 6. true color for terminals that support it but don't say so ─────────────
+# ── 6. CLI tools: colors only, and only where you haven't set your own ─────────
+# true color for bat/delta/fzf in terminals that support it but don't say so
 if [ -z "${COLORTERM:-}" ]; then
   case "${TERM_PROGRAM:-}" in vscode|iTerm.app|ghostty) export COLORTERM=truecolor ;; esac
   [ -n "${WT_SESSION:-}${KITTY_WINDOW_ID:-}${ALACRITTY_WINDOW_ID:-}" ] && export COLORTERM=truecolor
+fi
+[ -z "${RIPGREP_CONFIG_PATH:-}" ] && export RIPGREP_CONFIG_PATH="$REGALIA_TERMINAL/tools/ripgrep/regalia.ripgreprc"
+[ -z "${JQ_COLORS:-}" ] && export JQ_COLORS='{{jq_colors}}'
+# lazygit: Regalia first, your own config.yml after it (so yours wins)
+if [ -z "${LG_CONFIG_FILE:-}" ] && command -v lazygit >/dev/null 2>&1; then
+  _rg_lg="$REGALIA_TERMINAL/tools/lazygit/regalia.yml"
+  for _rg_own in "${XDG_CONFIG_HOME:-$HOME/.config}/lazygit/config.yml" "$HOME/Library/Application Support/lazygit/config.yml"; do
+    if [ -f "$_rg_own" ]; then _rg_lg="$_rg_lg,$_rg_own"; break; fi
+  done
+  export LG_CONFIG_FILE="$_rg_lg"
+  unset _rg_lg _rg_own
 fi
 
 # ── 7. Windows Terminal tab title (WSL): folder // host LAN-IP // VPN ────────

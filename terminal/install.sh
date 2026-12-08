@@ -5,17 +5,19 @@
 #                Zsh syntax colors, and the host/IP/VPN status in a Windows Terminal tab title
 #   --tmux       also the Regalia tmux theme with the bottom status bar (host, IP, VPN)
 #   --vscode     also install the Regalia VS Code extension (code, codium, cursor)
+#   --tools      also theme the CLI tools you have: bat, git (+ delta), btop
 #   --uninstall  remove everything this installer added
 set -euo pipefail
 
-usage='Usage: bash terminal/install.sh [--starship] [--shell] [--tmux] [--vscode] | --uninstall'
-action=install; with_starship=0; with_shell=0; with_tmux=0; with_vscode=0
+usage='Usage: bash terminal/install.sh [--starship] [--shell] [--tmux] [--vscode] [--tools] | --uninstall'
+action=install; with_starship=0; with_shell=0; with_tmux=0; with_vscode=0; with_tools=0
 for arg in "$@"; do
   case $arg in
     --starship) with_starship=1 ;;
     --shell) with_shell=1 ;;
     --tmux) with_tmux=1 ;;
     --vscode) with_vscode=1 ;;
+    --tools) with_tools=1 ;;
     --uninstall) action=uninstall ;;
     *) echo "$usage" >&2; exit 2 ;;
   esac
@@ -152,8 +154,61 @@ if [[ $with_vscode == 1 ]]; then
   done
 fi
 
+# CLI tools. ripgrep, jq and lazygit need no files: the shell hook (--shell) points them at the theme.
+bat_bin=$(command -v bat || command -v batcat || true)   # Debian and Kali call it batcat
+if [[ $with_tools == 1 || $action == uninstall ]]; then
+  if [[ -n $bat_bin ]]; then
+    bat_cfg=$("$bat_bin" --config-file)
+    if [[ -f $bat_cfg ]] && grep -q '^# regalia-bat$' "$bat_cfg"; then
+      sed --follow-symlinks -i '/^# regalia-bat$/,+1d' "$bat_cfg"   # the marker and the --theme line after it
+    fi
+  fi
+  gitinc=$terminal_dir/tools/git/regalia.gitconfig
+  if command -v git >/dev/null; then
+    git config --global --unset-all include.path '/tools/git/regalia\.gitconfig$' || true
+  fi
+fi
+if [[ $with_tools == 1 ]]; then
+  if [[ -n $bat_bin ]]; then
+    bat_dir=$("$bat_bin" --config-dir)
+    mkdir -p -- "$bat_dir/themes" "$(dirname -- "$bat_cfg")"
+    cp -- "$terminal_dir/tools/bat/"*.tmTheme "$bat_dir/themes/"
+    if ! "$bat_bin" cache --build >/dev/null 2>&1; then
+      echo 'bat: could not rebuild its theme cache, so the Regalia theme is not selected.' >&2
+    elif [[ -f $bat_cfg ]] && grep -q '^--theme' "$bat_cfg"; then
+      echo 'bat: themes installed. Your bat config already picks a --theme; use --theme=Regalia to switch.'
+    else
+      printf '# regalia-bat\n--theme="Regalia"\n' >> "$bat_cfg"
+      printf 'bat: Regalia theme selected in %s\n' "$bat_cfg"
+    fi
+  fi
+  if command -v git >/dev/null; then
+    git config --global --add include.path "$gitinc"
+    echo 'git: Regalia colors included from ~/.gitconfig'
+    if command -v delta >/dev/null && [[ -z $(git config --global --get core.pager || true) ]]; then
+      git config --global core.pager delta
+      git config --global interactive.diffFilter 'delta --color-only'
+      echo "delta: set as git's pager"
+    fi
+  fi
+  if command -v btop >/dev/null; then
+    btop_dir=${XDG_CONFIG_HOME:-$HOME/.config}/btop
+    mkdir -p -- "$btop_dir/themes"
+    cp -- "$terminal_dir/tools/btop/regalia.theme" "$btop_dir/themes/"
+    if [[ -f $btop_dir/btop.conf ]]; then
+      [[ -f $btop_dir/btop.conf.regalia-bak ]] || cp -- "$btop_dir/btop.conf" "$btop_dir/btop.conf.regalia-bak"
+      awk '/^color_theme[ =]/{print "color_theme = \"regalia\""; t=1; next} /^rounded_corners[ =]/{print "rounded_corners = False"; r=1; next} {print}
+        END{if(!t) print "color_theme = \"regalia\""; if(!r) print "rounded_corners = False"}' "$btop_dir/btop.conf" > "$btop_dir/btop.conf.tmp"
+      mv -- "$btop_dir/btop.conf.tmp" "$btop_dir/btop.conf"
+    else
+      printf 'color_theme = "regalia"\nrounded_corners = False\n' > "$btop_dir/btop.conf"
+    fi
+    echo 'btop: Regalia theme, square corners (your old btop.conf is in btop.conf.regalia-bak)'
+  fi
+fi
+
 if [[ $action != uninstall ]]; then
   echo 'Open a new Bash or Zsh terminal tab to see Fastfetch.'
 else
-  echo 'Removed installer-managed Fastfetch, Starship, shell hook and tmux entries.'
+  echo 'Removed installer-managed Fastfetch, Starship, shell hook, tmux, bat and git entries. btop keeps its theme; restore btop.conf.regalia-bak to undo it.'
 fi
