@@ -86,6 +86,27 @@ chmod +x "$tmp/bin/code"
 bash terminal/install.sh --vscode
 [[ $(cat "$HOME/code-calls") == "--install-extension $PWD/vscode/regalia-theme.vsix --force" ]]
 
+# --tools: bat under its Debian name, git with delta, and btop. Twice: one entry each.
+cat > "$tmp/bin/batcat" <<'FAKE'
+#!/bin/sh
+case $1 in
+  --config-dir) echo "$HOME/.config/bat" ;;
+  --config-file) echo "$HOME/.config/bat/config" ;;
+esac
+FAKE
+printf '#!/bin/sh\n' > "$tmp/bin/delta"
+printf '#!/bin/sh\n' > "$tmp/bin/btop"
+chmod +x "$tmp/bin/batcat" "$tmp/bin/delta" "$tmp/bin/btop"
+export GIT_CONFIG_NOSYSTEM=1
+bash terminal/install.sh --tools
+bash terminal/install.sh --tools
+[[ -f "$HOME/.config/bat/themes/Regalia.tmTheme" && -f "$HOME/.config/bat/themes/Regalia Paper.tmTheme" ]]
+[[ $(grep -c '^--theme="Regalia"$' "$HOME/.config/bat/config") == 1 ]]
+[[ $(git config --global --get-all include.path) == "$PWD/terminal/tools/git/regalia.gitconfig" ]]
+[[ $(git config --global --get core.pager) == delta ]]
+grep -Fxq 'color_theme = "regalia"' "$HOME/.config/btop/btop.conf"
+[[ -f "$HOME/.config/btop/themes/regalia.theme" ]]
+
 bash terminal/install.sh --uninstall
 [[ -L "$HOME/.bashrc" ]]
 for rc in "$HOME/.bashrc" "$HOME/zsh settings/.zshrc"; do
@@ -93,5 +114,7 @@ for rc in "$HOME/.bashrc" "$HOME/zsh settings/.zshrc"; do
   if grep -Eq 'regalia-fastfetch-startup|regalia-starship-prompt|regalia-shell-hook' "$rc"; then exit 1; fi
 done
 grep -Fxq '# personal tmux settings' "$HOME/.tmux.conf"
+if grep -q 'regalia' "$HOME/.config/bat/config"; then exit 1; fi
+[[ -z $(git config --global --get-all include.path || true) ]]
 if grep -q 'regalia' "$HOME/.tmux.conf"; then exit 1; fi
 echo 'Terminal installer checks passed.'

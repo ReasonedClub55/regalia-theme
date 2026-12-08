@@ -30,6 +30,7 @@ bash terminal/install.sh --starship --shell --tmux
 | `--shell` | the [shell hook](#the-shell-hook) in Bash and Zsh: prompt, colors, Windows Terminal tab status |
 | `--tmux` | the tmux theme with the [status bar](#status-bar-host-ip-connection) |
 | `--vscode` | the [Regalia VS Code extension](../vscode/README.md), in `code`, `codium` or `cursor` |
+| `--tools` | the [CLI tool themes](#cli-tools) for bat, git (+ delta) and btop, for the ones you have |
 | `--uninstall` | removes everything the installer added |
 
 Rerunning it replaces its own entries, so it is safe to run again after moving the checkout.
@@ -50,6 +51,7 @@ If Windows PowerShell refuses to run scripts, start it as
 | Profile hook | dot-sources `shell\regalia.ps1` from the PowerShell 7 **and** 5.1 profiles |
 | Windows Terminal | the "Regalia" color scheme as a fragment; `-PatchWindowsTerminal` makes it the default, sets the font and adds the violet tab theme |
 | VS Code | the [Regalia extension](../vscode/README.md), if `code` (or `codium`, `cursor`) is on PATH; `-NoVSCode` skips it |
+| CLI tools | the [bat theme and git colors](#cli-tools) (+ delta), for the tools you have; `-NoTools` skips them |
 
 It backs up each file it changes once (`*.regalia-bak`), asks before downloading (`-Yes` skips the questions)
 and undoes its changes with `-Uninstall`. On **WSL**, the window is a Windows app: run `install.ps1` on Windows
@@ -77,10 +79,16 @@ fastfetch/
 tmux/
   regalia.conf             tmux theme + the same bottom status bar
   regalia-status.sh        prints the bar's right side (POSIX sh)
+tools/
+  bat/Regalia.tmTheme      bat syntax theme (+ Regalia Paper), also used by delta
+  git/regalia.gitconfig    git colors + a delta feature ([include] it)
+  btop/regalia.theme       btop theme
+  lazygit/regalia.yml      lazygit theme, sharp borders
+  ripgrep/regalia.ripgreprc  rg match colors
 start-fastfetch.sh  start-fastfetch.ps1  init-starship.zsh  install.sh  install.ps1  patch-windows-terminal.ps1
 ```
 
-Everything in `shell/`, `emulators/`, `fastfetch/`, `tmux/` and the two `starship*.toml` files is **generated** from
+Everything in `shell/`, `emulators/`, `fastfetch/`, `tmux/`, `tools/` and the two `starship*.toml` files is **generated** from
 `tokens/regalia.tokens.json` + `src/terminal/*`. Change a color there, run `npm run build`,
 and every shell, prompt and terminal picks it up.
 
@@ -106,6 +114,8 @@ and every shell, prompt and terminal picks it up.
   The snapshot when a terminal opens stays with `start-fastfetch`, so it never shows twice;
 - **the tab title in Windows Terminal**: `folder // host LAN-IP // VPN 10.10.14.7` (or `VPN off`), refreshed at each
   prompt, with the network checked at most every 10 seconds. Windows Terminal has no status bar, so this stands in for one;
+- the [CLI tools](#cli-tools) that read an environment variable: `RIPGREP_CONFIG_PATH`, `JQ_COLORS` and `LG_CONFIG_FILE`,
+  each only if you haven't set it yourself;
 - `COLORTERM=truecolor` in terminals that support 24-bit color without saying so.
 
 Knobs, set before the hook loads (top of `~/.bashrc`/`~/.zshrc`, or `$PROFILE`):
@@ -195,6 +205,43 @@ The VPN line uses `tmux/regalia-status.sh` on Linux and macOS (found through `$R
 launcher and the shell hook set) and .NET's network list on Windows: tunnel adapters such as WireGuard, OpenVPN,
 Tailscale, AnyConnect and GlobalProtect, and built-in Windows VPN connections. An adapter that is up but holds only a
 `169.254.x.x` address is not connected, so it shows `off`. `fastfetch/vpn-windows.ps1` is the readable copy of what runs.
+
+## CLI tools
+
+![bat, delta and btop in Regalia](../screenshots/cli-tools.png)
+
+<sub>Real output from bat, delta (via `git diff`) and btop with the generated themes.</sub>
+
+The everyday tools get the same palette: keywords red, functions cyan, strings cerulean, numbers orange,
+violet for structure. The bat theme is generated from the VS Code theme, so code looks the same in your editor,
+in `bat` and in a `git diff`.
+
+| Tool | What you get | How it's wired |
+|---|---|---|
+| **bat** | `Regalia` / `Regalia Paper` syntax themes | installer copies them, runs `bat cache --build`, selects `--theme="Regalia"` in bat's config unless yours already picks one |
+| **git** | branch, status, diff, log decorations, blame (recent lines violet) | installer adds `[include] path = …/tools/git/regalia.gitconfig` to `~/.gitconfig` |
+| **delta** | side gutters, tinted +/− lines, boxed hunk headers, Regalia syntax | same git include; installer sets `core.pager = delta` only if you have delta **and** no pager set |
+| **btop** | full theme, square corners | installer copies the theme and sets `color_theme` + `rounded_corners = False` (Linux), backing up `btop.conf` once |
+| **lazygit** | violet active border, deep-violet selected line, sharp borders | shell hook sets `LG_CONFIG_FILE` to the theme **plus** your own `config.yml` (yours wins) |
+| **ripgrep** | bold violet matches, cyan paths, grey line numbers | shell hook sets `RIPGREP_CONFIG_PATH` |
+| **jq** | keys violet, strings cerulean, numbers orange | shell hook sets `JQ_COLORS` (256-color: jq can't take 24-bit codes) |
+
+Run `bash terminal/install.sh --tools` on Linux. On Windows, `install.ps1` does bat and git unless you pass `-NoTools`.
+The installers only touch tools that are installed. `--uninstall` / `-Uninstall` removes the bat and git entries; a
+`core.pager = delta` they set and the btop theme stay (restore `btop.conf.regalia-bak` to undo btop).
+On Debian and Kali, bat is installed as `batcat`; the installer handles both names.
+
+By hand:
+
+```bash
+git config --global --add include.path ~/regalia-theme/terminal/tools/git/regalia.gitconfig
+```
+
+```bash
+mkdir -p "$(bat --config-dir)/themes" && cp ~/regalia-theme/terminal/tools/bat/*.tmTheme "$(bat --config-dir)/themes/" && bat cache --build
+```
+
+Want delta in the light theme? `git config --global delta.features regalia-paper`.
 
 ## Optional extras that pick up the colors automatically
 
