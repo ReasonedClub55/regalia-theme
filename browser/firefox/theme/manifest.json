@@ -1,0 +1,82 @@
+{
+  "manifest_version": 2,
+  "name": "Regalia",
+  "version": "0.1.0",
+  "description": "Plum-black void, violet signal, cyan HUD, and sharp technical grid lines. The Regalia design system for Firefox.",
+  "author": "ReasonedClub55",
+  "homepage_url": "https://github.com/ReasonedClub55/regalia-theme",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "regalia-theme@reasonedclub55.github.io",
+      "strict_min_version": "109.0"
+    }
+  },
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png"
+  },
+  "theme": {
+    "images": {
+      "additional_backgrounds": [
+        "images/header-left.svg",
+        "images/header-right.svg",
+        "images/header-grid.svg"
+      ]
+    },
+    "properties": {
+      "additional_backgrounds_alignment": [
+        "left top",
+        "right top",
+        "left top"
+      ],
+      "additional_backgrounds_tiling": [
+        "no-repeat",
+        "no-repeat",
+        "repeat-x"
+      ],
+      "backgrounds_area": "top_toolbars",
+      "color_scheme": "dark",
+      "content_color_scheme": "dark"
+    },
+    "colors": {
+      "frame": "#0a0a0a",
+      "frame_inactive": "#120c14",
+      "tab_selected": "#1b111f",
+      "tab_text": "#ffffff",
+      "tab_background_text": "#bdbdbd",
+      "tab_line": "#c800ff",
+      "tab_loading": "#00f0ff",
+      "toolbar": "#1b111f",
+      "toolbar_text": "#f5f5f5",
+      "bookmark_text": "#d9d9d9",
+      "toolbar_top_separator": "#402848",
+      "toolbar_bottom_separator": "#402848",
+      "toolbar_vertical_separator": "#36223c",
+      "toolbar_field": "#120c14",
+      "toolbar_field_text": "#f5f5f5",
+      "toolbar_field_border": "#402848",
+      "toolbar_field_focus": "#120c14",
+      "toolbar_field_text_focus": "#ffffff",
+      "toolbar_field_border_focus": "#00f0ff",
+      "toolbar_field_highlight": "#450956",
+      "toolbar_field_highlight_text": "#ffffff",
+      "icons": "#d9d9d9",
+      "icons_attention": "#00f0ff",
+      "button_background_hover": "#2c1c32",
+      "button_background_active": "#450956",
+      "popup": "#1b111f",
+      "popup_text": "#f5f5f5",
+      "popup_border": "#c800ff",
+      "popup_highlight": "#450956",
+      "popup_highlight_text": "#ffffff",
+      "sidebar": "#120c14",
+      "sidebar_text": "#f5f5f5",
+      "sidebar_border": "#402848",
+      "sidebar_highlight": "#450956",
+      "sidebar_highlight_text": "#ffffff",
+      "ntp_background": "#120c14",
+      "ntp_card_background": "#231628",
+      "ntp_text": "#f5f5f5"
+    }
+  }
+}
