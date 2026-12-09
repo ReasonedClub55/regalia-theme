@@ -5,7 +5,7 @@
 import vm from "node:vm";
 import { readFileSync } from "node:fs";
 
-export async function runWidget(source, { family = "medium", inWidget = true, battery = 0.62, charging = false, ip = "203.0.113.7", online = true, fileCache = new Map() } = {}) {
+export async function runWidget(source, { family = "medium", inWidget = true, battery = 0.62, charging = false, online = true, fileCache = new Map() } = {}) {
   const log = { requests: [], presented: null, setWidget: null, completed: false };
 
   class Color { constructor(hex, alpha = 1) { if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error("bad color " + hex); this.hex = hex.toLowerCase(); this.alpha = alpha; } }
@@ -68,7 +68,6 @@ export async function runWidget(source, { family = "medium", inWidget = true, ba
   }
   class Request {
     constructor(url) { this.url = url; }
-    async loadJSON() { log.requests.push(this.url); if (!online) throw new Error("offline"); return { ip }; }
     async loadImage() { log.requests.push(this.url); if (!online) throw new Error("offline"); return new Image("skull"); }
   }
   const fm = {

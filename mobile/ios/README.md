@@ -71,22 +71,16 @@ The widget looks different at each size:
 | Size | Shows |
 |---|---|
 | Small | Live clock, date, battery bar |
-| Medium, large | Skull, live clock, date, battery bar and your public IP with an ONLINE / OFFLINE tag. Large adds the terminal color strip. |
+| Medium, large | Skull, live clock, date, battery bar. Large adds the terminal color strip. |
 | Lock screen, rectangular | `/// REGALIA`, live clock, battery bar |
 | Lock screen, circular and inline | Battery percentage |
 
 The battery bar is green above 50%, yellow above 20%, red below that, and cyan while charging.
 On the lock screen, iOS draws widgets in one tint, so the colors only show on the home screen.
 
-**What it sends where.** Two settings at the top of the script control this:
-
-- `SHOW_PUBLIC_IP` (on): medium and large widgets ask `api.ipify.org` for your phone's public IP each time
-  they refresh, which iOS does every 15 minutes or so. Set it to `false` and the widget never asks;
-  the NET line and the ONLINE tag disappear.
-- `SHOW_SKULL` (on): the skull is downloaded once from this repo on GitHub and kept on the phone.
-  Set it to `false` to leave it out.
-
-Nothing else leaves the phone.
+**What it downloads.** Only the skull: medium and large widgets fetch it once from this repo on GitHub
+and keep it on the phone. Set `SHOW_SKULL` at the top of the script to `false` to leave it out, and the
+widget makes no network requests at all.
 
 ## 5. Safari start page
 

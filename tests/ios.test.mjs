@@ -86,8 +86,9 @@ for (const family of families) {
     ok(`${family}: /// REGALIA header`, text.startsWith("/// REGALIA"), text);
     ok(`${family}: live clock`, [...walk(widget)].some((n) => n.type === "date" && n.style === "time"));
     const big = family !== "small";
-    ok(`${family}: public IP ${big ? "shown" : "not asked for"}`, big ? text.includes("203.0.113.7") && text.includes("ONLINE") : !log.requests.some((u) => u.includes("ipify")));
+    ok(`${family}: no IP or online status`, !/NET|ONLINE|OFFLINE|\d+\.\d+\.\d+\.\d+/.test(text), text);
     ok(`${family}: skull ${big ? "shown" : "left out"}`, hasType(widget, "image") === big);
+    ok(`${family}: ${big ? "only asks for the skull" : "makes no network requests"}`, big ? log.requests.length === 1 && log.requests[0].endsWith("/art/regalia-skull.png") : log.requests.length === 0, log.requests.join(" "));
   }
   if (family === "accessoryRectangular") ok("rectangular: live clock + wordmark", text.includes("/// REGALIA") && hasType(widget, "date"));
 }
@@ -102,24 +103,23 @@ for (const family of families) {
 // requests: only the two documented URLs, both https
 {
   const { log } = await runWidget(source, { family: "medium" });
-  ok("widget: only asks api.ipify.org and the repo's skull", log.requests.length === 2 && log.requests.includes("https://api.ipify.org?format=json") && log.requests.includes("https://raw.githubusercontent.com/ReasonedClub55/regalia-theme/main/art/regalia-skull.png"), log.requests.join(" "));
+  ok("widget: its one request is the repo's skull, over https", log.requests.length === 1 && log.requests[0] === "https://raw.githubusercontent.com/ReasonedClub55/regalia-theme/main/art/regalia-skull.png", log.requests.join(" "));
+  ok("widget: no IP lookup services anywhere in the script", !/ipify|ipinfo|icanhazip|ifconfig\.|loadJSON/i.test(source));
   const cache = new Map();
   await runWidget(source, { family: "medium", fileCache: cache });
   const again = await runWidget(source, { family: "medium", fileCache: cache });
   ok("widget: skull is downloaded once, then read from the phone", !again.log.requests.some((u) => u.endsWith(".png")) && hasType(again.widget, "image"));
 }
 {
-  const off = source.replace("const SHOW_PUBLIC_IP = true;", "const SHOW_PUBLIC_IP = false;").replace("const SHOW_SKULL = true;", "const SHOW_SKULL = false;");
-  ok("settings: both switches are in the script", off !== source && (off.match(/= false;/g) || []).length === 2);
+  const off = source.replace("const SHOW_SKULL = true;", "const SHOW_SKULL = false;");
+  ok("settings: the skull switch is in the script", off !== source);
   const { widget, log } = await runWidget(off, { family: "medium" });
-  ok("settings: both off = no network requests at all", log.requests.length === 0, log.requests.join(" "));
-  ok("settings: IP off drops the NET line and status tag", !textOf(widget).includes("NET") && !textOf(widget).includes("ONLINE"));
+  ok("settings: skull off = no network requests at all", log.requests.length === 0, log.requests.join(" "));
   ok("settings: skull off leaves it out", !hasType(widget, "image"));
 }
 {
   const { widget } = await runWidget(source, { family: "medium", online: false });
-  const text = textOf(widget);
-  ok("offline: says so instead of failing", text.includes("OFFLINE") && text.includes("no connection") && !hasType(widget, "image"), text);
+  ok("offline: still builds, just without the skull", widget && !hasType(widget, "image") && textOf(widget).includes("62%"));
 }
 {
   const color = async (opts) => {
@@ -155,7 +155,7 @@ const wrong = Object.entries(slots).filter(([k, v]) => table[k] !== v.toLowerCas
 ok("guide: Termius table matches the terminal tokens", wrong.length === 0, wrong.map(([k, v]) => `${k}=${table[k]} want ${v}`).join(", "));
 ok("guide: lock clock hex is the brand violet", readme.includes("`" + P.violet.slice(1).toUpperCase() + "`"));
 ok("guide: truecolor check prints the brand violet", readme.includes("38;2;" + [1, 3, 5].map((i) => parseInt(P.violet.slice(i, i + 2), 16)).join(";") + "m"));
-ok("guide: says what the widget sends where", readme.includes("api.ipify.org") && readme.includes("SHOW_PUBLIC_IP") && readme.includes("SHOW_SKULL"));
+ok("guide: says what the widget downloads", readme.includes("SHOW_SKULL") && !/ipify|SHOW_PUBLIC_IP|public IP/i.test(readme));
 ok("guide: screenshot exists", readme.includes("../../screenshots/ios.png") && existsSync("screenshots/ios.png"));
 ok("no WezTerm", !/wezterm/i.test(readme + source));
 

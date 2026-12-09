@@ -92,9 +92,6 @@ export function scriptableWidget(P, banner) {
 // ${banner}
 
 // ── settings ────────────────────────────────────────────────────────────────
-// Medium and large widgets show this phone's public IP, which means asking api.ipify.org for it
-// each time the widget refreshes. Set false and the widget makes no network requests for it.
-const SHOW_PUBLIC_IP = true;
 // Medium and large widgets show the skull. It is downloaded once from the Regalia repo on GitHub
 // and kept on the phone. Set false to leave it out.
 const SHOW_SKULL = true;
@@ -120,18 +117,6 @@ const bar = (pct, cells) => {
   return ["\\u25A0".repeat(on), "\\u25A1".repeat(cells - on)];
 };
 
-async function publicIp() {
-  if (!SHOW_PUBLIC_IP || !big) return null;
-  try {
-    const req = new Request("https://api.ipify.org?format=json");
-    req.timeoutInterval = 6;
-    const json = await req.loadJSON();
-    return typeof json.ip === "string" ? json.ip : null;
-  } catch (e) {
-    return null;
-  }
-}
-
 async function skull() {
   if (!SHOW_SKULL || !big) return null;
   try {
@@ -156,14 +141,13 @@ function text(stack, value, color, font) {
   t.lineLimit = 1;
   return t;
 }
-function header(stack, status) {
+function header(stack) {
   const row = stack.addStack();
   row.centerAlignContent();
   text(row, "///", "cyan", mono(11, "bold"));
   row.addSpacer(5);
   text(row, "REGALIA", "muted", mono(11, "bold"));
   row.addSpacer();
-  if (status) text(row, status[0], status[1], mono(9, "bold"));
 }
 function field(stack, label, labelWidth) {
   const row = stack.addStack();
@@ -209,14 +193,13 @@ if (lockScreen) {
     b.font = mono(11, "bold");
   }
 } else {
-  const [ip, img] = await Promise.all([publicIp(), skull()]);
+  const img = await skull();
   const g = new LinearGradient();
   g.colors = [col("near"), col("void")];
   g.locations = [0, 1];
   w.backgroundGradient = g;
   w.setPadding(14, 14, 14, 14);
-  const status = !big || !SHOW_PUBLIC_IP ? null : ip ? ["\\u25E2 ONLINE", "cyan"] : ["\\u2715 OFFLINE", "red"];
-  header(w, status);
+  header(w);
   w.addSpacer();
 
   if (!big) {
@@ -250,7 +233,6 @@ if (lockScreen) {
     day.dateFormat = "EEE dd MMM";
     text(field(rows, "DATE", 44), day.string(new Date()).toUpperCase(), "fg", mono(11, "medium"));
     battRow(rows, 8, 44);
-    if (SHOW_PUBLIC_IP) text(field(rows, "NET", 44), ip || "no connection", ip ? "cyan" : "dim", mono(11, "medium"));
     body.addSpacer();
   }
   w.addSpacer();
