@@ -14,6 +14,7 @@ The [Windows 11 desktop](desktop/windows/README.md) gets violet window borders, 
 & .\desktop\install.ps1            # -Wallpaper for the skull wallpaper, -Uninstall puts every setting back
 ```
 
+On [iPhone and iPad](mobile/ios/README.md): lock and home screen wallpapers, a HUD widget for Scriptable, violet tinted icons and Termius colors.
 The [browser themes](browser/README.md) cover Firefox (`browser/firefox/regalia-firefox.xpi`, plus an optional `userChrome.css` pack for square corners and notched tabs) and Chrome, Brave and Edge (load `browser/chrome/theme/` unpacked).
 
 For the notched frame, grid and glow in Windows Terminal, add the [HUD profiles](terminal/README.md#windows-terminal-hud):
