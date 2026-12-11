@@ -12,13 +12,14 @@ const alpha = (hex, a) => `rgba(${rgb(hex).join(", ")}, ${a})`;
 // the profile's two looks: Regalia dark, and Paper (the light, ink-on-white mode) for GitHub's light theme
 export function profilePalette(t) {
   const b = t.color.brand, s = t.color.surface, i = t.color.ink, p = t.paper;
+  const deepBlue = mix(b.cerulean, "#000000", 0.6); // cerulean deepened to read on white
   const brand = { voidHex: s.void.slice(1).toUpperCase(), accentHex: b.violet.slice(1).toUpperCase() };
   return {
     dark: {
       bg: s.void, panel: s.near, border: s.steel, grid: s.panel,
       fg: i.normal, strong: i.white, muted: i.muted, dim: i.dim, faint: i.faint,
       accent: b.violet, signal: b.cyan,
-      cycle: [b.violet, b.cyan, b.cerulean, b.green, b.yellow, b.orange, b.red],
+      cycle: [b.violet, b.cyan, b.cerulean, b.yellow, b.orange, b.red], // stat tiles take the first four; no green
       cool: [b.violet, b.cyan, b.cerulean, b.yellow], // stack chips and project squares: violet, the blues and yellow
       ...brand,
     },
@@ -26,8 +27,8 @@ export function profilePalette(t) {
       bg: p.bg, panel: p["bg-panel"], border: p.border, grid: p["bg-grid"],
       fg: p.fg, strong: p["fg-strong"], muted: p["fg-muted"], dim: p["fg-dim"], faint: p["fg-faint"],
       accent: p.accent, signal: p.link,
-      cycle: [p.accent, p.link, p.success, p.warning, p.failure, p.danger],
-      cool: [p.accent, p.link, mix(b.cerulean, "#000000", 0.6), p.warning], // cerulean deepened to read on white
+      cycle: [p.accent, p.link, deepBlue, p.warning, p.failure, p.danger],
+      cool: [p.accent, p.link, deepBlue, p.warning],
       ...brand,
     },
   };
