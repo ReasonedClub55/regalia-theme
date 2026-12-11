@@ -274,7 +274,7 @@ XfdesktopIconView.rubberband:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg
 .thunar toolbar:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg-e), .thunar .standard-view:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg-e), .thunar .shortcuts-pane:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg-e) { border-color: @rg_steel; }
 .thunar statusbar:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg-e) { color: @rg_dim; }
 
-/* ── LightDM GTK greeter (login screen) ──────────────────────────────── */
+/* ── LightDM GTK greeter (login screen) + xfce4-screensaver (lock screen) */
 #login_window:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg-e), #restart_dialog:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg-e), #shutdown_dialog:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg-e) {
   color: @rg_fg; background-color: alpha(@rg_near, 0.94); border: 1px solid @rg_violet; box-shadow: 0 0 0 1px @rg_black, 0 10px 40px rgba(0, 0, 0, 0.8); }
 #login_window #user_image:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg-e) { border: 1px solid @rg_steel; }
@@ -284,3 +284,6 @@ XfdesktopIconView.rubberband:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg
 #panel_window menubar > menuitem:hover:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg-e) { color: @rg_white; background-color: @rg_raised; }
 #login_window entry:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg-e) { background-color: @rg_void; }
 #login_window #login_button:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg-e), #login_window button.suggested-action:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg-e) { color: @rg_black; background-color: @rg_violet; border-color: @rg_violet; }
+#login_window #buttonbox_frame:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg-e) { background-color: @rg_grid; border-top: 1px solid @rg_steel; }
+#login_window #buttonbox_frame button:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg-e) { color: @rg_fg; background-color: @rg_raised; border-color: @rg_steel; }
+#login_window #buttonbox_frame #login_button:not(.rg-a):not(.rg-b):not(.rg-c):not(.rg-d):not(.rg-e) { color: @rg_black; background-color: @rg_violet; border-color: @rg_violet; }

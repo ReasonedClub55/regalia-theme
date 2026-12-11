@@ -38,7 +38,7 @@ it also installs the JetBrainsMono Nerd Font the terminals use).
 | **Qt apps** (Wireshark, QTerminal's menus, ...) | Regalia palette on the Fusion style | qt5ct / qt6ct, plus `QT_QPA_PLATFORMTHEME=qt5ct` in `~/.xsessionrc` if your session doesn't set it |
 | **Wallpaper** | the pixel-art Regalia skull, `/// REGALIA`, a faint HUD grid and a notched frame | every monitor, in the render closest to its shape: 16:9, 16:10, 4:3 or 21:9 (so nothing is cropped) |
 | **Icons** | if Kali's Flat-Remix icons are there in violet, the installer offers to switch to them | |
-| **Login screen** | Regalia GTK theme + wallpaper + Rajdhani on the LightDM greeter | only with `--login-screen` |
+| **Login + lock screen** | Regalia GTK theme + wallpaper + Rajdhani on the LightDM greeter; Kali's Xfce lock screen uses the same look | only with `--login-screen` |
 
 QTerminal saves its own settings when it closes, which would undo an edit made while it is open. If you
 run the installer from QTerminal, it waits and applies the change the moment the last QTerminal window
@@ -48,6 +48,32 @@ Qt apps read qt5ct only when `QT_QPA_PLATFORMTHEME=qt5ct` is set for your sessio
 so Qt 5 and Qt 6 builds of QTerminal both follow it). If it isn't set, the installer adds it to `~/.xsessionrc` in a
 marked block (`--uninstall` takes the block out again). Log out and in once, then QTerminal's menus, tabs and
 scrollbar go dark too.
+
+## Login screen lost the theme?
+
+The login screen reads its own copy of the theme in `/usr/share/themes/Regalia` and its settings in
+`/etc/lightdm/lightdm-gtk-greeter.conf`, not your home folder, so two things can take it away:
+
+- **a Kali update or reinstall writes its own `lightdm-gtk-greeter.conf` back** (`theme-name = Kali-Light`).
+  Files in `lightdm-gtk-greeter.conf.d/` can't win against it: the greeter reads that main file last.
+- **`git pull` updates your desktop but not that copy**, which stays at the version you last installed.
+
+Every plain run of `./desktop/install.sh` now looks and tells you if either has happened. To look without
+changing anything:
+
+```bash
+./desktop/install.sh --check
+```
+
+It names what is off (the setting and the file it comes from, a stale or unreadable theme copy, a missing
+wallpaper, or LightDM starting a different greeter) and exits 1. Put it back with:
+
+```bash
+./desktop/install.sh --login-screen
+```
+
+Your first backup of the greeter file (`lightdm-gtk-greeter.conf.regalia-bak`) is kept, so `--uninstall` still
+restores the one you had before Regalia.
 
 ## Picking parts by hand
 

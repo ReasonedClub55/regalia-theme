@@ -377,7 +377,7 @@ XfdesktopIconView.rubberband { background-color: alpha(@rg_violet, 0.18); border
 .thunar toolbar, .thunar .standard-view, .thunar .shortcuts-pane { border-color: @rg_steel; }
 .thunar statusbar { color: @rg_dim; }
 
-/* ── LightDM GTK greeter (login screen) ──────────────────────────────── */
+/* ── LightDM GTK greeter (login screen) + xfce4-screensaver (lock screen) */
 #login_window, #restart_dialog, #shutdown_dialog {
   color: @rg_fg; background-color: alpha(@rg_near, 0.94); border: 1px solid @rg_violet; box-shadow: 0 0 0 1px @rg_black, 0 10px 40px rgba(0, 0, 0, 0.8); }
 #login_window #user_image { border: 1px solid @rg_steel; }
@@ -387,6 +387,9 @@ XfdesktopIconView.rubberband { background-color: alpha(@rg_violet, 0.18); border
 #panel_window menubar > menuitem:hover { color: @rg_white; background-color: @rg_raised; }
 #login_window entry { background-color: @rg_void; }
 #login_window #login_button, #login_window button.suggested-action { color: @rg_black; background-color: @rg_violet; border-color: @rg_violet; }
+#login_window #buttonbox_frame { background-color: @rg_grid; border-top: 1px solid @rg_steel; }
+#login_window #buttonbox_frame button { color: @rg_fg; background-color: @rg_raised; border-color: @rg_steel; }
+#login_window #buttonbox_frame #login_button { color: @rg_black; background-color: @rg_violet; border-color: @rg_violet; }
 `);
 }
 
