@@ -166,6 +166,7 @@ These are the same ink-light colors the vault uses for `cssclasses: print-light`
 ## Brand assets and reports
 
 - [Brand kit](brand/README.md) includes GitHub banners and badges, a social preview generator, and favicons and app icons.
+- [Discord kit](discord/README.md): webhook messages as Regalia embeds from bash, PowerShell or Python, with an avatar for every kind of script and machine, so one channel shows which machine ran which script.
 - [Engagement report](reports/README.md) includes an editable assessment template, US Letter and A4 PDFs, and dark and Paper chart colors.
 
 ## The rules (what makes it Regalia)

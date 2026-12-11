@@ -404,3 +404,8 @@ console.log(`regalia-theme ${pkg.version}: ${tokens.size} tokens -> dist/ (token
 // ── 15. Chart colors for reports (dark + Paper) ──
 const { buildCharts } = await import("./charts.mjs");
 buildCharts(dist, jsTokens);
+
+// ── 16. Discord: the senders' constants (bash, Python, PowerShell) + avatar SVGs (PNGs: scripts/render-discord.mjs) ──
+const { buildDiscord } = await import("./discord.mjs");
+const discord = buildDiscord(root, jsTokens);
+console.log(`discord: ${discord.count} files`);
