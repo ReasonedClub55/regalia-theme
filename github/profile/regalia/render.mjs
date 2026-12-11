@@ -4,7 +4,7 @@
 //   node regalia/render.mjs           banner, headers, stack, project cards (stats card left as it is)
 //   node regalia/render.mjs --stats   also fetch public numbers from the GitHub API for the stats card
 // The workflow in .github/workflows/regalia-profile.yml runs it with --stats once a day and on every push.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -254,8 +254,11 @@ export function topLanguages(bytes, n = 6) {
 }
 
 // ── README ──────────────────────────────────────────────────────────────────
-const pic = (base, alt, attrs = 'width="100%"') =>
-  `<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="assets/${base}-dark.svg">\n  <img alt="${esc(alt)}" src="assets/${base}-light.svg" ${attrs}>\n</picture>`;
+const pic = (base, alt, attrs = 'width="100%"', dir = "assets/") =>
+  `<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="${dir}${base}-dark.svg">\n  <img alt="${esc(alt)}" src="${dir}${base}-light.svg" ${attrs}>\n</picture>`;
+// the stats card lives on the profile repository's own "stats" branch, which the workflow replaces with one fresh
+// commit each time: main keeps only your commits, and the README loads the card from there
+export const statsBase = (user) => `https://raw.githubusercontent.com/${user}/${user}/stats/`;
 export function sections(profile) {
   const s = [];
   if (profile.about?.length) s.push(["about", "About"]);
@@ -279,7 +282,7 @@ export function readme(profile) {
       }
       out.push(`</p>`, "");
     }
-    if (slug === "stats") out.push(pic("stats", "GitHub stats"), "");
+    if (slug === "stats") out.push(pic("stats", "GitHub stats", undefined, statsBase(user)), "");
     if (slug === "links") out.push(profile.links.map((l) => `[**${l.label}**](${l.url})`).join(" &nbsp;·&nbsp; "), "");
   }
   out.push(pic("footer", "Regalia"), "");
@@ -298,7 +301,7 @@ export function validate(profile) {
 }
 
 // ── everything, as { "relative/path": content } ─────────────────────────────
-export function renderAll(profile, palette, stats) {
+export function renderAll(profile, palette) {
   validate(profile);
   const files = { "README.md": readme(profile) };
   const secs = sections(profile);
@@ -308,31 +311,46 @@ export function renderAll(profile, palette, stats) {
     secs.forEach(([slug, title], i) => { files[`assets/header-${slug}-${n}.svg`] = header(L, i + 1, title); });
     if (profile.stack?.length) files[`assets/stack-${n}.svg`] = stack(L, profile.stack);
     for (const p of profile.projects ?? []) files[`assets/project-${p.repo}-${n}.svg`] = project(L, profile.user, p);
-    if (profile.stats !== false && stats !== undefined) files[`assets/stats-${n}.svg`] = statsCard(L, stats);
     files[`assets/footer-${n}.svg`] = footer(L, profile.user);
   }
   return files;
 }
+// the stats branch: the card in both looks (stats null: the "waiting" card)
+export function renderStats(palette, stats) {
+  return Object.fromEntries(looks(palette).map((L) => [`stats-${L.name}.svg`, statsCard(L, stats)]));
+}
 
 // ── command line ────────────────────────────────────────────────────────────
+//   node regalia/render.mjs              README.md and assets/, from profile.json (commit these)
+//   node regalia/render.mjs --stats DIR  fetch the numbers and write the stats card into DIR (for the stats branch)
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const root = dirname(HERE);
   const profile = JSON.parse(readFileSync(join(root, "profile.json"), "utf8"));
   const palette = JSON.parse(readFileSync(join(HERE, "palette.json"), "utf8"));
-  let stats; // undefined: leave an existing stats card alone
-  if (process.argv.includes("--stats") && profile.stats !== false) {
+  const at = process.argv.indexOf("--stats");
+  const write = (dir, files) => {
+    for (const [rel, content] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, rel)), { recursive: true });
+      writeFileSync(join(dir, rel), content);
+    }
+    return Object.keys(files).length;
+  };
+  if (at === -1) {
+    console.log(`regalia profile: ${write(root, renderAll(profile, palette))} files`);
+  } else {
+    const dir = process.argv[at + 1];
+    if (!dir || dir.startsWith("--")) {
+      console.error("usage: node regalia/render.mjs --stats DIR");
+      process.exit(2);
+    }
+    validate(profile);
     try {
-      stats = await fetchStats(profile.user, { token: process.env.GITHUB_TOKEN, hide: profile.hideLanguages ?? [] });
+      const stats = await fetchStats(profile.user, { token: process.env.GITHUB_TOKEN, hide: profile.hideLanguages ?? [] });
+      write(dir, renderStats(palette, stats));
+      console.log(`regalia stats card for ${profile.user}: ${dir}`);
     } catch (e) {
-      console.error(`stats not updated: ${e.message}`);
-      process.exitCode = 1;
+      console.error(`stats not drawn: ${e.message}`);
+      process.exit(1);
     }
   }
-  if (stats === undefined && profile.stats !== false && !existsSync(join(root, "assets/stats-dark.svg"))) stats = null; // first run: the waiting card
-  const files = renderAll(profile, palette, stats);
-  for (const [rel, content] of Object.entries(files)) {
-    mkdirSync(dirname(join(root, rel)), { recursive: true });
-    writeFileSync(join(root, rel), content);
-  }
-  console.log(`regalia profile: ${Object.keys(files).length} files${stats ? `, stats for ${profile.user}` : ""}`);
 }

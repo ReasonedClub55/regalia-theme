@@ -39,8 +39,8 @@ I build tools and themes. The big one is **[Regalia](https://github.com/Reasoned
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg">
-  <img alt="GitHub stats" src="assets/stats-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ReasonedClub55/ReasonedClub55/stats/stats-dark.svg">
+  <img alt="GitHub stats" src="https://raw.githubusercontent.com/ReasonedClub55/ReasonedClub55/stats/stats-light.svg" width="100%">
 </picture>
 
 <picture>

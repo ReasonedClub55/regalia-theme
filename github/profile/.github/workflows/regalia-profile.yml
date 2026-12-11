@@ -1,6 +1,6 @@
-# Redraws the Regalia profile: banner, headers, cards, and the stats card from public GitHub numbers.
+# Draws the Regalia stats card from public GitHub numbers and publishes it on this repository's "stats" branch,
+# as one commit that replaces the last one. main is never written to: it keeps only your own commits.
 # Runs once a day, when profile.json or regalia/ changes, and from the Actions tab (Run workflow).
-# It only reads public data and only commits README.md and assets/ in this repository.
 name: Regalia profile
 
 on:
@@ -19,21 +19,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  render:
+  stats:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
 
-      - name: Draw the profile
-        run: node regalia/render.mjs --stats
+      - name: Check README.md and assets/ match profile.json
+        run: |
+          node regalia/render.mjs
+          if [ -n "$(git status --porcelain -- README.md assets)" ]; then
+            echo "::warning::README.md or assets/ are out of date: run node regalia/render.mjs and commit them"
+          fi
+
+      - name: Draw the stats card
+        run: node regalia/render.mjs --stats "$RUNNER_TEMP/stats"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Commit what changed
+      - name: Publish it on the stats branch
         run: |
-          git add README.md assets
-          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git reset -q --hard && git clean -fdq
+          git fetch -q --depth=1 origin +stats:refs/remotes/origin/stats || true
+          git switch -q --orphan stats
+          cp "$RUNNER_TEMP"/stats/stats-*.svg .
+          git add stats-dark.svg stats-light.svg
+          if git rev-parse -q --verify refs/remotes/origin/stats >/dev/null && git diff --cached --quiet refs/remotes/origin/stats; then
+            echo "nothing changed"; exit 0
+          fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "Redraw the Regalia profile"
-          git push
+            commit -q -m "Regalia stats card"
+          git push -q -f origin stats

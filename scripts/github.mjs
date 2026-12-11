@@ -134,8 +134,8 @@ export async function buildGitHub(root, t, version, banner) {
   copyFileSync(join(root, "art/regalia-skull.png"), join(kit, "skull.png"));
   const { renderAll } = await import(pathToFileURL(join(kit, "render.mjs")).href);
   const profile = JSON.parse(readFileSync(join(dir, "profile.json"), "utf8"));
-  // this repo never holds real numbers: the stats card here is the "waiting for the first run" one
-  const files = renderAll(profile, palette, null);
+  // the stats card is never here: the workflow publishes it on the profile repository's "stats" branch
+  const files = renderAll(profile, palette);
   for (const [rel, content] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, rel)), { recursive: true });
     writeFileSync(join(dir, rel), content);

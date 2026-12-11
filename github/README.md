@@ -36,14 +36,22 @@ and the stats come from GitHub's own API, run by a workflow in your repository.
    cd ReasonedClub55 && git add -A && git commit -m "Regalia profile" && git push
    ```
 
-3. The push starts the **Regalia profile** workflow: it draws your stats card and commits it. After that it runs by
-   itself every day and whenever you push a change to `profile.json` (or from **Actions > Regalia profile > Run workflow**).
-   The workflow asks for write access itself; only if its commit step fails with a 403, open
+3. The push starts the **Regalia profile** workflow: it draws your stats card and publishes it on a `stats` branch
+   of the profile repository, where the README loads it from. After that it runs by itself every day and whenever you
+   push a change to `profile.json` (or from **Actions > Regalia profile > Run workflow**).
+   The workflow asks for write access itself; only if its publish step fails with a 403, open
    **Settings > Actions > General > Workflow permissions** and choose **Read and write permissions**.
+
+The workflow never commits to `main`, so its history holds only your own commits. The `stats` branch holds a single
+commit that the workflow replaces whenever your numbers change, and leaves alone when they don't. GitHub pauses
+scheduled workflows in a repository with no activity for 60 days; if the daily redraw stops, turn it back on from
+**Actions > Regalia profile > Enable workflow**.
 
 ### Make it yours
 
-Edit `profile.json` in the profile repository, push, and the workflow redraws everything:
+Edit `profile.json`, run `node regalia/render.mjs` (no install, Node 18+), and commit `profile.json`, `README.md` and
+`assets/` together. The workflow only draws the stats card; if you push a `profile.json` change without redrawing,
+its run shows a warning that `README.md` is out of date.
 
 | Key | What it does |
 |---|---|
@@ -56,8 +64,8 @@ Edit `profile.json` in the profile repository, push, and the workflow redraws ev
 | `hideLanguages` | languages to leave out of the language bar, e.g. `["HTML", "Jupyter Notebook"]` |
 | `links` | `{ "label": "Blog", "url": "https://..." }` entries for a **Links** section (https only) |
 
-To redraw by hand: `node regalia/render.mjs` (no install, Node 18+). Add `--stats` and set `GITHUB_TOKEN` to fetch
-the numbers too. `README.md` and `assets/` are generated: change `profile.json`, not them.
+`README.md` and `assets/` are generated: change `profile.json`, not them. To draw the stats card yourself, set
+`GITHUB_TOKEN` and run `node regalia/render.mjs --stats some-folder`.
 
 The stats are public numbers only: your own repositories that aren't forks, never private ones.
 

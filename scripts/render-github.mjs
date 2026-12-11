@@ -9,7 +9,13 @@ import { chromium } from "playwright";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = join(root, "github/profile");
-const md = readFileSync(join(dir, "README.md"), "utf8");
+const kit = await import(pathToFileURL(join(dir, "regalia/render.mjs")).href);
+const profile = JSON.parse(readFileSync(join(dir, "profile.json"), "utf8"));
+const palette = JSON.parse(readFileSync(join(dir, "regalia/palette.json"), "utf8"));
+// the stats card lives on the profile repository's stats branch: draw the "waiting" card locally in its place
+const tmp = mkdtempSync(join(tmpdir(), "regalia-gh-"));
+for (const [f, c] of Object.entries(kit.renderStats(palette, null))) writeFileSync(join(tmp, f), c);
+const md = readFileSync(join(dir, "README.md"), "utf8").replaceAll(kit.statsBase(profile.user), pathToFileURL(tmp + "/").href);
 
 // just enough Markdown for the profile README: comments, paragraphs, **bold**, [links](url)
 const inline = (s) => s.replace(/\*\*\[([^\]]+)\]\(([^)]+)\)\*\*/g, '<a href="$2"><b>$1</b></a>')
@@ -43,9 +49,8 @@ try {
   const tab = await browser.newPage({ viewport: { width: 1800, height: 800 }, deviceScaleFactor: 2 });
   await tab.emulateMedia({ reducedMotion: "reduce" }); // a still frame: the scan line parked, the cursor lit
   // a file page, so it may load the SVGs next to the README (an inline page may not read file: URLs)
-  const tmp = mkdtempSync(join(tmpdir(), "regalia-gh-"));
   writeFileSync(join(tmp, "preview.html"), page);
-  try { await tab.goto(pathToFileURL(join(tmp, "preview.html")).href, { waitUntil: "load" }); } finally { rmSync(tmp, { recursive: true, force: true }); }
+  await tab.goto(pathToFileURL(join(tmp, "preview.html")).href, { waitUntil: "load" });
   await tab.evaluate(() => document.fonts.ready);
   const h = await tab.evaluate(() => Math.max(...[...document.querySelectorAll("section")].map((s) => s.scrollHeight)));
   await tab.setViewportSize({ width: 1800, height: h });
@@ -53,4 +58,5 @@ try {
   console.log(`screenshots/github-profile.png: 1800x${h} @2x`);
 } finally {
   await browser.close();
+  rmSync(tmp, { recursive: true, force: true });
 }
