@@ -19,6 +19,7 @@ export function profilePalette(t) {
       fg: i.normal, strong: i.white, muted: i.muted, dim: i.dim, faint: i.faint,
       accent: b.violet, signal: b.cyan,
       cycle: [b.violet, b.cyan, b.cerulean, b.green, b.yellow, b.orange, b.red],
+      stack: [b.violet, b.cyan, b.cerulean, b.yellow], // the stack chips keep to violet, the blues and yellow
       ...brand,
     },
     light: {
@@ -26,6 +27,7 @@ export function profilePalette(t) {
       fg: p.fg, strong: p["fg-strong"], muted: p["fg-muted"], dim: p["fg-dim"], faint: p["fg-faint"],
       accent: p.accent, signal: p.link,
       cycle: [p.accent, p.link, p.success, p.warning, p.failure, p.danger],
+      stack: [p.accent, p.link, mix(b.cerulean, "#000000", 0.6), p.warning], // cerulean deepened to read on white
       ...brand,
     },
   };

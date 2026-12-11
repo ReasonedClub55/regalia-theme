@@ -60,6 +60,12 @@ ok("banner: name and tagline", bannerDark.includes(`>${profile.user}<`) && banne
 ok("banner: embeds Rajdhani + JetBrains Mono + the skull", (bannerDark.match(/font\/woff2;base64/g) || []).length === 3 && /image\/png;base64/.test(bannerDark));
 ok("banner: no tagline: no cursor, and the name moves down to sit level with the skull", (() => { const L0 = R.looks(pal)[0]; const without = R.banner(L0, { user: "abc", tagline: "" }), withT = R.banner(L0, { user: "abc", tagline: "hi" }); const y = (s) => Number(s.match(/y="([\d.]+)" fill="url\(#t\)"/)[1]); return !/class="cur"/.test(without) && /class="cur"/.test(withT) && y(without) > y(withT) && y(without) < 240; })());
 ok("banner: a long name is shrunk to fit", (() => { const s = R.banner(R.looks(pal)[0], { user: "a".repeat(39) }); const m = s.match(/font-size="(\d+)">a{39}</); return m && Number(m[1]) < 96 && 39 * 0.518 * Number(m[1]) <= 720; })());
+for (const look of ["dark", "light"]) {
+  const st = readFileSync(join(kit, `assets/stack-${look}.svg`), "utf8");
+  const used = new Set([...st.matchAll(/fill="(#[0-9a-f]{6})"/gi)].map((m) => m[1].toLowerCase()));
+  const chipColors = new Set(pal[look].stack);
+  ok(`stack (${look}): chips only in violet, the blues and yellow`, pal[look].stack.length === 4 && [...used].filter((c) => c !== pal[look].panel).every((c) => chipColors.has(c)), [...used].join(" "));
+}
 const head = readFileSync(join(kit, "assets/header-about-dark.svg"), "utf8");
 ok("headers: numbered, /// in cyan", head.includes(">01<") && head.includes(`<tspan fill="${pal.dark.signal}">///</tspan>`));
 ok("assets stay light enough for a profile page (< 2 MB)", assets.reduce((s, f) => s + statSync(join(kit, "assets", f)).size, 0) < 2e6);

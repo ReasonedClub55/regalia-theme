@@ -126,12 +126,13 @@ ${fonts("mono")}
 
 export function stack(L, items) {
   const W = 1200, h = 40, gap = 12, size = 16, sp = 1;
+  const set = L.stack ?? L.cycle;
   let x = 0, y = 0;
   const chips = items.map((label, i) => {
     const text = String(label).toUpperCase();
     const w = Math.ceil(30 + monoWidth(text, size, sp));
     if (x && x + w > W) { x = 0; y += h + gap; }
-    const c = { x, y, w, text, color: L.cycle[i % L.cycle.length] };
+    const c = { x, y, w, text, color: set[i % set.length] };
     x += w + gap;
     return c;
   });
