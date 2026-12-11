@@ -76,6 +76,7 @@ export function banner(L, profile) {
   const lastW = monoWidth(tagline[tagline.length - 1] ?? "", 20);
   const cursorY = tagY + (tagline.length - 1) * 30 - 17;
   const label = profile.label ?? "REGALIA // OPERATOR";
+  const top = tagline.length ? 86 : 112; // no tagline: the label and name sit level with the skull
   return svg(W, H, `${name}${profile.tagline ? ` · ${profile.tagline}` : ""}`, `
 ${fonts("title", "mono", "text")}
 ${MOTION}
@@ -99,8 +100,8 @@ ${MOTION}
 <path d="M${W - 160} ${H - 38}h96" stroke="${L.signal}" stroke-width="3"/>
 <path d="M${W - 330} 52h-18v18M${W - 64} 52h18v18M${W - 330} ${H - 52}h-18v-18M${W - 64} ${H - 52}h18v-18" fill="none" stroke="${L.signal}" stroke-width="2"/>
 <image href="data:image/png;base64,${b64("skull.png")}" x="${W - 318}" y="58" width="242" height="${H - 116}" preserveAspectRatio="xMidYMid meet"/>
-<text x="${x0}" y="86" fill="${L.signal}" font-family="${MONO}" font-weight="700" font-size="18" letter-spacing="3">/// ${esc(label)}</text>
-<text x="${x0 - 4}" y="${86 + 16 + size * 0.72}" fill="url(#t)" font-family="${TITLE}" font-weight="700" font-size="${size}">${esc(name)}</text>
+<text x="${x0}" y="${top}" fill="${L.signal}" font-family="${MONO}" font-weight="700" font-size="18" letter-spacing="3">/// ${esc(label)}</text>
+<text x="${x0 - 4}" y="${top + 16 + size * 0.72}" fill="url(#t)" font-family="${TITLE}" font-weight="700" font-size="${size}">${esc(name)}</text>
 ${tagline.map((l, i) => `<text x="${x0}" y="${tagY + i * 30}" fill="${L.muted}" font-family="${TEXT}" font-weight="500" font-size="20">${esc(l)}</text>`).join("\n")}
 ${tagline.length ? `<rect class="cur" x="${x0 + lastW + 6}" y="${cursorY}" width="11" height="21" fill="${L.signal}"/>` : ""}
 <text x="${x0}" y="${H - 34}" fill="${L.dim}" font-family="${MONO}" font-weight="700" font-size="13" letter-spacing="2">VOID-${L.voidHex} // SIGNAL-${L.accentHex}</text>
