@@ -1,0 +1,17 @@
+{
+  "user": "ReasonedClub55",
+  "tagline": "Building Regalia: one look for every tool I touch",
+  "label": "REGALIA // OPERATOR",
+  "about": [
+    "I build tools and themes. The big one is **[Regalia](https://github.com/ReasonedClub55/regalia-theme)**: one design system that gives the terminal, the editor, the desktop, the browser and the phone the same plum-black, violet and cyan look.",
+    "",
+    "<!-- Write a line or two about yourself here (profile.json, \"about\"). Markdown works. -->"
+  ],
+  "stack": ["Kali Linux", "Windows 11", "PowerShell", "Bash", "Windows Terminal", "VS Code", "tmux", "Node.js"],
+  "projects": [
+    { "repo": "regalia-theme", "description": "One design system for every app and tool: terminal, editor, desktop, browser and phone." }
+  ],
+  "stats": true,
+  "hideLanguages": [],
+  "links": []
+}

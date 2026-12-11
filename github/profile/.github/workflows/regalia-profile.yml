@@ -1,0 +1,39 @@
+# Redraws the Regalia profile: banner, headers, cards, and the stats card from public GitHub numbers.
+# Runs once a day, when profile.json or regalia/ changes, and from the Actions tab (Run workflow).
+# It only reads public data and only commits README.md and assets/ in this repository.
+name: Regalia profile
+
+on:
+  push:
+    branches: [main]
+    paths: ["profile.json", "regalia/**", ".github/workflows/regalia-profile.yml"]
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: regalia-profile
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Draw the profile
+        run: node regalia/render.mjs --stats
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit what changed
+        run: |
+          git add README.md assets
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Redraw the Regalia profile"
+          git push

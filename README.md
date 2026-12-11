@@ -166,6 +166,7 @@ These are the same ink-light colors the vault uses for `cssclasses: print-light`
 ## Brand assets and reports
 
 - [Brand kit](brand/README.md) includes GitHub banners and badges, a social preview generator, and favicons and app icons.
+- [GitHub kit](github/README.md): a profile README (banner, section headers, stack chips, project cards, a self-updating stats card, light and dark) and a userstyle that recolors github.com for you.
 - [Engagement report](reports/README.md) includes an editable assessment template, US Letter and A4 PDFs, and dark and Paper chart colors.
 
 ## The rules (what makes it Regalia)

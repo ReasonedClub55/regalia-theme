@@ -14,7 +14,7 @@ Use [banner.svg](banner.svg) in a project README and [profile-banner.svg](profil
 ![Paper](brand/badge-paper.svg)
 ```
 
-For the profile use `![ReasonedClub55 · Regalia Theme](brand/profile-banner.svg)`.
+For the profile use `![ReasonedClub55 · Regalia Theme](brand/profile-banner.svg)`. For a whole themed profile page (banner, headers, cards, stats), use the kit in [../github/](../github/README.md) instead.
 
 ## Social preview
 
