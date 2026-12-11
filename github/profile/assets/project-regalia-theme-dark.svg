@@ -7,6 +7,6 @@
 <text x="26" y="86" fill="#ffffff" font-family="RgTitle,Rajdhani,system-ui,sans-serif" font-weight="700" font-size="38">regalia-theme</text>
 <text x="28" y="118" fill="#d9d9d9" font-family="RgText,'JetBrains Mono',ui-monospace,monospace" font-weight="500" font-size="16">One design system for every app and tool: terminal,</text>
 <text x="28" y="142" fill="#d9d9d9" font-family="RgText,'JetBrains Mono',ui-monospace,monospace" font-weight="500" font-size="16">editor, desktop, browser and phone.</text>
-<rect x="436" y="34" width="14" height="14" fill="#c800ff"/><rect x="454" y="34" width="14" height="14" fill="#00f0ff"/><rect x="472" y="34" width="14" height="14" fill="#2a9df4"/><rect x="490" y="34" width="14" height="14" fill="#39ff14"/><rect x="508" y="34" width="14" height="14" fill="#fcee0a"/><rect x="526" y="34" width="14" height="14" fill="#ff6000"/><rect x="544" y="34" width="14" height="14" fill="#fe1038"/>
+<rect x="490" y="34" width="14" height="14" fill="#c800ff"/><rect x="508" y="34" width="14" height="14" fill="#00f0ff"/><rect x="526" y="34" width="14" height="14" fill="#2a9df4"/><rect x="544" y="34" width="14" height="14" fill="#fcee0a"/>
 <path d="M550 154h14v-14" fill="none" stroke="#00f0ff" stroke-width="2"/>
 </svg>

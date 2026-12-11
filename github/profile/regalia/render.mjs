@@ -126,7 +126,7 @@ ${fonts("mono")}
 
 export function stack(L, items) {
   const W = 1200, h = 40, gap = 12, size = 16, sp = 1;
-  const set = L.stack ?? L.cycle;
+  const set = L.cool ?? L.cycle;
   let x = 0, y = 0;
   const chips = items.map((label, i) => {
     const text = String(label).toUpperCase();
@@ -146,6 +146,7 @@ ${chips.map((c) => `<g transform="translate(${c.x} ${c.y + 1})"><path d="${notch
 export function project(L, user, p) {
   const W = 590, H = 180;
   const lines = wrap(p.description ?? "", 52, 2);
+  const sq = L.cool ?? L.cycle;
   return svg(W, H, `${p.repo}${p.description ? `: ${p.description}` : ""}`, `
 ${fonts("title", "mono", "text")}
 <path d="${notch(1, 1, W - 2, H - 2, 18)}" fill="${L.panel}" stroke="${L.border}" stroke-width="2"/>
@@ -153,7 +154,7 @@ ${fonts("title", "mono", "text")}
 <text x="28" y="44" fill="${L.signal}" font-family="${MONO}" font-weight="700" font-size="14" letter-spacing="2">/// ${esc(user.toUpperCase())} / REPO</text>
 <text x="26" y="86" fill="${L.strong}" font-family="${TITLE}" font-weight="700" font-size="38">${esc(p.repo)}</text>
 ${lines.map((l, i) => `<text x="28" y="${118 + i * 24}" fill="${L.muted}" font-family="${TEXT}" font-weight="500" font-size="16">${esc(l)}</text>`).join("\n")}
-${L.cycle.map((c, i) => `<rect x="${W - 28 - (L.cycle.length - i) * 18}" y="34" width="14" height="14" fill="${c}"/>`).join("")}
+${sq.map((c, i) => `<rect x="${W - 28 - (sq.length - i) * 18}" y="34" width="14" height="14" fill="${c}"/>`).join("")}
 <path d="M${W - 40} ${H - 26}h14v-14" fill="none" stroke="${L.signal}" stroke-width="2"/>
 `);
 }

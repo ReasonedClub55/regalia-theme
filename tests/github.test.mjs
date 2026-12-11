@@ -63,8 +63,13 @@ ok("banner: a long name is shrunk to fit", (() => { const s = R.banner(R.looks(p
 for (const look of ["dark", "light"]) {
   const st = readFileSync(join(kit, `assets/stack-${look}.svg`), "utf8");
   const used = new Set([...st.matchAll(/fill="(#[0-9a-f]{6})"/gi)].map((m) => m[1].toLowerCase()));
-  const chipColors = new Set(pal[look].stack);
-  ok(`stack (${look}): chips only in violet, the blues and yellow`, pal[look].stack.length === 4 && [...used].filter((c) => c !== pal[look].panel).every((c) => chipColors.has(c)), [...used].join(" "));
+  const chipColors = new Set(pal[look].cool);
+  ok(`stack (${look}): chips only in violet, the blues and yellow`, pal[look].cool.length === 4 && [...used].filter((c) => c !== pal[look].panel).every((c) => chipColors.has(c)), [...used].join(" "));
+}
+for (const look of ["dark", "light"]) {
+  const card = readFileSync(join(kit, `assets/project-regalia-theme-${look}.svg`), "utf8");
+  const sq = [...card.matchAll(/<rect [^>]*width="14" height="14" fill="(#[0-9a-f]{6})"/gi)].map((m) => m[1].toLowerCase());
+  ok(`project card (${look}): squares only in violet, the blues and yellow`, sq.length === 4 && sq.join() === pal[look].cool.join(), sq.join(" "));
 }
 const head = readFileSync(join(kit, "assets/header-about-dark.svg"), "utf8");
 ok("headers: numbered, /// in cyan", head.includes(">01<") && head.includes(`<tspan fill="${pal.dark.signal}">///</tspan>`));
