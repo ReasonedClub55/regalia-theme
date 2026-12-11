@@ -36,10 +36,10 @@ and the stats come from GitHub's own API, run by a workflow in your repository.
    cd ReasonedClub55 && git add -A && git commit -m "Regalia profile" && git push
    ```
 
-3. In that repository, open **Settings > Actions > General > Workflow permissions** and choose
-   **Read and write permissions**, so the workflow can commit the redrawn images.
-4. Open **Actions > Regalia profile > Run workflow** once. It draws your stats card and commits it; after that it
-   runs by itself every day and whenever you push a change to `profile.json`.
+3. The push starts the **Regalia profile** workflow: it draws your stats card and commits it. After that it runs by
+   itself every day and whenever you push a change to `profile.json` (or from **Actions > Regalia profile > Run workflow**).
+   The workflow asks for write access itself; only if its commit step fails with a 403, open
+   **Settings > Actions > General > Workflow permissions** and choose **Read and write permissions**.
 
 ### Make it yours
 

@@ -83,6 +83,7 @@ const waiting = R.statsCard(L[0], null);
 ok("stats: waiting card says the workflow fills it in", waiting.includes("Filled in by the regalia-profile") && waiting.includes(">--<"));
 const s = { repos: 23, stars: 1480, followers: 312, since: "2019", languages: R.topLanguages({ JavaScript: 5e4, PowerShell: 3e4, Shell: 2e4, CSS: 12e3, Python: 8e3, HTML: 4e3, Go: 1e3 }) };
 const card = R.statsCard(L[0], s);
+ok("stats: label counts read right", R.statsCard(L[0], { ...s, repos: 1, stars: 1, followers: 1 }).includes("1 public repo, 1 star, 1 follower\"") && card.includes("23 public repos, 1480 stars, 312 followers"));
 ok("stats: numbers shown", card.includes(">23<") && card.includes(">1.5k<") && card.includes(">312<") && card.includes(">2019<"));
 ok("stats: top five languages plus Other", s.languages.length === 6 && s.languages[5].name === "Other" && card.includes("JavaScript") && !card.includes(">Go "));
 ok("stats: shares add up to about 100", Math.abs(s.languages.reduce((a, g) => a + g.share, 0) - 100) < 0.5);

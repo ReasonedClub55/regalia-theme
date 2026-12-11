@@ -184,7 +184,7 @@ export function statsCard(L, stats) {
     const note = wrap(stats ? "No language data yet." : "Filled in by the regalia-profile workflow on its first run.", Math.floor(lw / 9), 2);
     legend = note.map((l, i) => `<text x="${lx}" y="${146 + i * 24}" fill="${L.dim}" font-family="${TEXT}" font-weight="500" font-size="15">${esc(l)}</text>`).join("\n");
   }
-  return svg(W, H, stats ? `GitHub stats: ${stats.repos} public repos, ${stats.stars} stars, ${stats.followers} followers` : "GitHub stats (waiting for the first workflow run)", `
+  return svg(W, H, stats ? `GitHub stats: ${stats.repos} public repo${stats.repos === 1 ? "" : "s"}, ${stats.stars} star${stats.stars === 1 ? "" : "s"}, ${stats.followers} follower${stats.followers === 1 ? "" : "s"}` : "GitHub stats (waiting for the first workflow run)", `
 ${fonts("title", "mono", "text")}
 <path d="${notch(1, 1, W - 2, H - 2, 24)}" fill="${L.bg}" stroke="${L.border}" stroke-width="2"/>
 ${tiles.map(([k, v], i) => {
