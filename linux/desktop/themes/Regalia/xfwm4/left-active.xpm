@@ -1,0 +1,10 @@
+/* XPM */
+static char * left_active_xpm[] = {
+"2 4 2 1",
+".	c #c800ff",
+"#	c #0a0a0a",
+".#",
+".#",
+".#",
+".#"
+};

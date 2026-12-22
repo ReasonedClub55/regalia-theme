@@ -1,0 +1,8 @@
+/* XPM */
+static char * bottom_left_inactive_xpm[] = {
+"2 2 2 1",
+".	c #402848",
+"#	c #0a0a0a",
+".#",
+".."
+};

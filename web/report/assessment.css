@@ -1,0 +1,32 @@
+@page { size: letter; margin: 16mm 18mm; }
+@page regalia-a4 { size: A4; margin: 16mm 18mm; }
+
+body { background: var(--rg-bg); padding: 2rem 1.25rem; }
+main.rg-prose { max-width: 48rem; margin-inline: auto; }
+header { border-block-start: 3px solid var(--rg-accent); padding-block-start: 1rem; }
+.rg-prose h1 { margin-block: .2em; }
+.report-subtitle { color: var(--rg-fg-muted); font-size: 1.2em; }
+.report-meta { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+.report-meta dt { font: 700 .75em var(--rg-font-mono); text-transform: uppercase; letter-spacing: .08em; }
+.report-meta dd { margin: 0; }
+caption, figcaption { text-align: start; color: var(--rg-fg-dim); }
+figure { margin: 1rem 0; }
+.report-chart { width: 100%; display: block; font: 14px var(--rg-font-mono); }
+.report-chart .grid { stroke: var(--rg-border); }
+.report-chart .ticks { fill: var(--rg-fg); }
+.report-chart .open { color: var(--rg-accent); }
+.report-chart .verified { color: var(--rg-info); }
+.report-chart .line { stroke: currentColor; fill: none; stroke-width: 2.5; }
+.report-chart .verified.line { stroke-dasharray: 6 3; }
+.report-chart .markers { fill: currentColor; }
+
+@media print {
+  html[data-page="a4"] body { page: regalia-a4; }
+  body { padding: 0; font-size: 11pt; print-color-adjust: exact; }
+  main.rg-prose { max-width: none; }
+  .report-page { break-before: page; }
+  h1, h2, h3, caption { break-after: avoid; }
+  figure, tr, .rg-callout { break-inside: avoid; }
+  thead { display: table-header-group; }
+  p { widows: 3; orphans: 3; }
+}

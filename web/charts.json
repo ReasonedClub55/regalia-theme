@@ -1,0 +1,72 @@
+{
+  "dark": {
+    "background": "#120c14",
+    "text": "#f5f5f5",
+    "grid": "rgba(200, 0, 255, 0.22)",
+    "series": [
+      {
+        "color": "#c800ff",
+        "dash": [],
+        "marker": "circle"
+      },
+      {
+        "color": "#00f0ff",
+        "dash": [
+          6,
+          3
+        ],
+        "marker": "square"
+      },
+      {
+        "color": "#888888",
+        "dash": [
+          2,
+          3
+        ],
+        "marker": "diamond"
+      }
+    ],
+    "status": {
+      "low": "#00f0ff",
+      "medium": "#fcee0a",
+      "high": "#ff6000",
+      "critical": "#fe1038",
+      "resolved": "#39ff14"
+    }
+  },
+  "paper": {
+    "background": "#ffffff",
+    "text": "#000000",
+    "grid": "#cccccc",
+    "series": [
+      {
+        "color": "#6a00a0",
+        "dash": [],
+        "marker": "circle"
+      },
+      {
+        "color": "#00626b",
+        "dash": [
+          6,
+          3
+        ],
+        "marker": "square"
+      },
+      {
+        "color": "#555555",
+        "dash": [
+          2,
+          3
+        ],
+        "marker": "diamond"
+      }
+    ],
+    "status": {
+      "low": "#00626b",
+      "medium": "#8a7a00",
+      "high": "#a84300",
+      "critical": "#b0002a",
+      "resolved": "#1b7a00"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="51" height="28" viewBox="0 0 51 28" role="img" aria-label="DARK">
+  <title>DARK</title>
+  <path fill="#120c14" stroke="#120c14" stroke-width="2" d="M0 0H45L51 6V28H6L0 22Z"/>
+  <path fill="#00f0ff" d="M0 0h4v22l-4-4Z"/>
+  <text x="12" y="18" fill="#00f0ff" font-family="monospace" font-size="11" font-weight="700" letter-spacing="1">DARK</text>
+</svg>
