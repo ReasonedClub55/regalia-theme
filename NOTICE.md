@@ -2,8 +2,8 @@
 
 ## Theme lineage
 
-Regalia's colors and web styles come from a customized version of the
-"Cyber" Obsidian theme by alex-yelisieiev
+Regalia's colors, web styles and Obsidian theme come from a customized version
+of the "Cyber" Obsidian theme by alex-yelisieiev
 (https://github.com/alex-yelisieiev/cyber-obsidian), used under the MIT License:
 
 ```
@@ -36,5 +36,5 @@ The pictures in `wallpapers/terminal/` were made with ChatGPT's image generator.
 
 ## Fonts
 
-- **Rajdhani** (`web/fonts/rajdhani-*.woff2`, `apps/fonts/`): SIL Open Font License 1.1, see `web/fonts/OFL-Rajdhani.txt`.
+- **Rajdhani** (`web/fonts/rajdhani-*.woff2`, `apps/fonts/`, and inside `apps/obsidian/Regalia/theme.css`): SIL Open Font License 1.1, see `web/fonts/OFL-Rajdhani.txt`.
 - **JetBrains Mono** (`web/fonts/jetbrains-mono-*.woff2`): SIL Open Font License 1.1, see `web/fonts/OFL-JetBrainsMono.txt`.

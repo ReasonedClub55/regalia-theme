@@ -2,7 +2,7 @@
 
 ![Regalia Theme](logo/banner.svg)
 
-A black, violet and cyan theme for the whole computer: terminal, Windows 11, Kali / Xfce, VS Code, browsers, iPhone and web pages. Every color comes from one file, so it all matches.
+A black, violet and cyan theme for the whole computer: terminal, Windows 11, Kali / Xfce, VS Code, Obsidian, browsers, iPhone and web pages. Every color comes from one file, so it all matches.
 
 ![Windows Terminal with the Regalia HUD](source/screenshots/windows-terminal-hud.png)
 
@@ -10,7 +10,11 @@ A black, violet and cyan theme for the whole computer: terminal, Windows 11, Kal
 |---|---|
 | ![Kali desktop](source/screenshots/kali-desktop.png) | ![VS Code, dark and light](source/screenshots/vscode.png) |
 
-<sub>The Kali picture is a real screenshot, with the current skull colors edited in. The Windows Terminal and VS Code pictures are drawn from the theme files, with sample data.</sub>
+**Obsidian**
+
+![A note in Obsidian](source/screenshots/obsidian.png)
+
+<sub>The Kali picture is a real screenshot, with the current skull colors edited in. The other pictures are drawn from the theme files, with sample data.</sub>
 
 ## Install
 
@@ -40,7 +44,7 @@ Add `-Uninstall` (Windows) or `--uninstall` (Linux) to the same command to undo 
 |---|---|
 | [windows](windows/README.md) | the installer and guide for the Windows terminal and desktop |
 | [linux](linux/README.md) | the same for Kali and other Linux systems, and WSL |
-| [apps](apps/README.md) | VS Code, browsers, Discord messages, command-line tools, other terminals |
+| [apps](apps/README.md) | VS Code, Obsidian, browsers, Discord messages, command-line tools, other terminals |
 | [iphone](iphone/README.md) | wallpapers, a widget and settings to copy |
 | [wallpapers](wallpapers/README.md) | every desktop, terminal and phone background |
 | [logo](logo/README.md) | the skull, banners, badges and icons |
@@ -61,4 +65,4 @@ Edit `source/colors.json`, then run `npm run build` (Node 22, nothing to install
 
 ## Credits
 
-MIT licensed. The colors started from the MIT-licensed "Cyber" Obsidian theme, and the fonts are SIL OFL 1.1. Built with Claude Code. Details are in [NOTICE.md](NOTICE.md).
+MIT licensed. The colors and the Obsidian theme started from the MIT-licensed "Cyber" theme, and the fonts are SIL OFL 1.1. Built with Claude Code. Details are in [NOTICE.md](NOTICE.md).

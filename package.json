@@ -1,7 +1,7 @@
 {
   "name": "regalia-theme",
   "version": "0.1.0",
-  "description": "A black, violet and cyan theme for the terminal, Windows 11, Kali, VS Code, browsers, iPhone and web pages.",
+  "description": "A black, violet and cyan theme for the terminal, Windows 11, Kali, VS Code, Obsidian, browsers, iPhone and web pages.",
   "license": "MIT",
   "author": "Noah Lambe",
   "repository": {
@@ -45,12 +45,13 @@
     "build": "node source/scripts/build.mjs",
     "preview": "node source/scripts/build.mjs && npx --yes serve -l 4321 .",
     "test": "npm run test:repo && npm run test:themes",
-    "test:themes": "npm run test:sh && npm run test:fastfetch && npm run test:vscode && npm run test:tools && npm run test:helix && npm run test:hud && npm run test:windows && npm run test:desktop && npm run test:browser && npm run test:brand && npm run test:discord && npm run test:ios && npm run test:install",
+    "test:themes": "npm run test:sh && npm run test:fastfetch && npm run test:vscode && npm run test:obsidian && npm run test:tools && npm run test:helix && npm run test:hud && npm run test:windows && npm run test:desktop && npm run test:browser && npm run test:brand && npm run test:discord && npm run test:ios && npm run test:install",
     "test:repo": "node source/tests/repo.test.mjs",
     "test:sh": "sh source/tests/tmux-status.test.sh",
     "test:fastfetch": "node source/tests/fastfetch.test.mjs",
     "test:install": "bash source/tests/install.test.sh && bash source/tests/fastfetch-install.sh",
     "test:vscode": "node source/tests/vscode.test.mjs",
+    "test:obsidian": "node source/tests/obsidian.test.mjs",
     "test:tools": "node source/tests/clitools.test.mjs",
     "test:helix": "node source/tests/helix.test.mjs && bash source/tests/helix-install.test.sh",
     "test:hud": "node source/tests/wt-hud.test.mjs",
